@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KAVXY ADMIN PANEL</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #071e59;
+      color: #0f172a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: #0b2a78;
+      position: relative;
+      padding-bottom: 84px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- White Top Header -->
+    <header class="sticky top-0 z-40 bg-white border-b border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="menuBtn" type="button" aria-label="Menu" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-800 hover:bg-slate-100 shrink-0">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div id="adminHeaderLogo" class="w-9 h-9 rounded-xl bg-[#141b2d] flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
+          <i data-lucide="shield-check" class="w-5 h-5 text-sky-400"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-extrabold tracking-wide text-blue-950 truncate">KAVXY ADMIN</div>
+          <div class="text-[10px] font-semibold text-emerald-600 leading-none">User Storefront Sync Active</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="adminStatusToggle" class="px-3 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 bg-emerald-100 text-emerald-800 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="adminStatusText">Online</span>
+        </button>
+        <button type="button" id="openSettingsBtn" aria-label="Settings" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View -->
+    <main id="mainContent" class="px-3.5 pt-3.5 pb-4 space-y-3.5"></main>
+
+    <!-- Sticky 5-Tab Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-[#0b2a78] border-t border-blue-400/25 px-2.5 py-2 grid grid-cols-5 gap-1.5">
+      <button type="button" data-nav="dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-white/75 text-white transition">
+        <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5"></i>
+        <span class="text-[10px] font-semibold">Home</span>
+      </button>
+      <button type="button" data-nav="orders" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-white/60 text-white/90 transition">
+        <i data-lucide="shopping-bag" class="w-4 h-4 mb-0.5"></i>
+        <span class="text-[10px] font-semibold">Orders</span>
+      </button>
+      <button type="button" data-nav="topups" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-white/60 text-white/90 transition">
+        <i data-lucide="wallet" class="w-4 h-4 mb-0.5"></i>
+        <span class="text-[10px] font-semibold">Top-Ups</span>
+      </button>
+      <button type="button" data-nav="games" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-white/60 text-white/90 transition">
+        <i data-lucide="gamepad-2" class="w-4 h-4 mb-0.5"></i>
+        <span class="text-[10px] font-semibold">Games</span>
+      </button>
+      <button type="button" data-nav="users" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-white/60 text-white/90 transition">
+        <i data-lucide="users" class="w-4 h-4 mb-0.5"></i>
+        <span class="text-[10px] font-semibold">Users</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Left Slide-out Menu Drawer -->
+  <div id="drawerOverlay" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden">
+    <div class="w-72 max-w-[82vw] h-full bg-[#0b2a78] border-r border-blue-400/25 p-4 flex flex-col justify-between shadow-2xl">
+      <div>
+        <div class="flex items-center justify-between pb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[#141b2d] flex items-center justify-center shadow">
+              <i data-lucide="shield-check" class="w-5 h-5 text-sky-400"></i>
+            </div>
+            <span class="font-bold text-white text-sm">KAVXY ADMIN</span>
+          </div>
+          <button id="closeDrawerBtn" type="button" class="p-1.5 rounded-lg text-white/80 hover:bg-white/10">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="space-y-2.5 mt-1">
+          <button type="button" data-drawer-nav="dashboard" class="w-full bg-white hover:bg-blue-50 text-blue-950 rounded-xl py-2.5 px-4 flex items-center justify-center gap-2 text-xs font-bold shadow-sm">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-blue-700"></i> Dashboard
+          </button>
+          <button type="button" data-drawer-nav="orders" class="w-full bg-white hover:bg-blue-50 text-blue-950 rounded-xl py-2.5 px-4 flex items-center justify-center gap-2 text-xs font-bold shadow-sm">
+            <i data-lucide="shopping-bag" class="w-4 h-4 text-blue-700"></i> Orders စီမံရန်
+          </button>
+          <button type="button" data-drawer-nav="topups" class="w-full bg-white hover:bg-blue-50 text-blue-950 rounded-xl py-2.5 px-4 flex items-center justify-center gap-2 text-xs font-bold shadow-sm">
+            <i data-lucide="wallet" class="w-4 h-4 text-blue-700"></i> Top-Ups စစ်ဆေးရန်
+          </button>
+          <button type="button" data-drawer-nav="games" class="w-full bg-white hover:bg-blue-50 text-blue-950 rounded-xl py-2.5 px-4 flex items-center justify-center gap-2 text-xs font-bold shadow-sm">
+            <i data-lucide="gamepad-2" class="w-4 h-4 text-blue-700"></i> Games &amp; ဈေးနှုန်းပြင်ရန်
+          </button>
+          <button type="button" data-drawer-nav="users" class="w-full bg-white hover:bg-blue-50 text-blue-950 rounded-xl py-2.5 px-4 flex items-center justify-center gap-2 text-xs font-bold shadow-sm">
+            <i data-lucide="users" class="w-4 h-4 text-blue-700"></i> Users စီမံရန်
+          </button>
+          <button type="button" id="drawerSettingsBtn" class="w-full bg-white hover:bg-blue-50 text-blue-950 rounded-xl py-2.5 px-4 flex items-center justify-center gap-2 text-xs font-bold shadow-sm">
+            <i data-lucide="settings" class="w-4 h-4 text-blue-700"></i> Store Settings
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-blue-400/20 text-[11px] text-blue-100/80 text-center">
+        <div>User Storefront Sync Active</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="w-full max-w-[420px] bg-white rounded-2xl shadow-2xl overflow-hidden max-h-[88vh] flex flex-col">
+      <div class="bg-[#141b2d] px-4 py-3 flex items-center justify-between text-white">
+        <h3 id="modalTitle" class="text-sm font-bold">Modal</h3>
+        <button id="closeModalBtn" type="button" class="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-4 overflow-y-auto space-y-3 text-sm text-slate-800"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#141b2d] text-white text-xs font-semibold shadow-xl hidden items-center gap-2 max-w-[90vw]">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    const STORE_SYNC_KEY = 'kavxy_uk_blue_v2';
+    const SHARED_CATALOG_KEY = 'kavxy_shared_catalog_v1';
+    const ADMIN_KEY = 'kavxy_admin_blue_v1';
+
+    const DEFAULT_CATALOG = [
+      {
+        id: 'mlbb', name: 'Mobile Legends', image: '',
+        packages: [
+          { id: 'ml-mep', name: 'Monthly Epic Bundle', price: 17500, tag: 'Bundle', active: true },
+          { id: 'ml-web', name: 'Weekly Elite Bundle', price: 3500, tag: 'Bundle', active: true },
+          { id: 'ml-wp', name: 'Weekly Pass', price: 6700, tag: 'Hot', active: true },
+          { id: 'ml-tp', name: 'Twilight Pass', price: 35800, tag: 'Pass', active: true },
+          { id: 'ml-50x2', name: '50+50 💎', price: 3500, tag: '2x Bonus', active: true },
+          { id: 'ml-150x2', name: '150+150 💎', price: 10400, tag: '2x Bonus', active: true },
+          { id: 'ml-250x2', name: '250+250 💎', price: 16700, tag: '2x Bonus', active: true },
+          { id: 'ml-500x2', name: '500+500 💎', price: 34300, tag: '2x Bonus', active: true },
+          { id: 'ml-14', name: '14 💎', price: 1300, tag: 'Instant', active: true },
+          { id: 'ml-28', name: '28 💎', price: 2500, tag: 'Instant', active: true },
+          { id: 'ml-42', name: '42 💎', price: 3800, tag: 'Instant', active: true },
+          { id: 'ml-86', name: '86 💎', price: 5500, tag: 'Popular', active: true },
+          { id: 'ml-172', name: '172 💎', price: 10900, tag: 'Popular', active: true },
+          { id: 'ml-257', name: '257 💎', price: 15800, tag: 'Instant', active: true },
+          { id: 'ml-343', name: '343 💎', price: 21300, tag: 'Instant', active: true },
+          { id: 'ml-514', name: '514 💎', price: 31600, tag: 'Instant', active: true }
+        ]
+      },
+      {
+        id: 'pubg', name: 'PUBG Mobile', image: '',
+        packages: [
+          { id: 'pubg-60', name: '60 UC', price: 4200, tag: 'Instant', active: true },
+          { id: 'pubg-325', name: '325 UC', price: 20500, tag: 'Popular', active: true },
+          { id: 'pubg-660', name: '660 UC', price: 40500, tag: 'Popular', active: true },
+          { id: 'pubg-1800', name: '1800 UC', price: 102000, tag: 'Instant', active: true }
+        ]
+      },
+      {
+        id: 'mcgg', name: 'Magic Chess Go Go', image: '',
+        packages: [
+          { id: 'mc-86', name: '86 Diamonds', price: 5400, tag: 'Instant', active: true },
+          { id: 'mc-172', name: '172 Diamonds', price: 10700, tag: 'Instant', active: true },
+          { id: 'mc-257', name: '257 Diamonds', price: 15600, tag: 'Instant', active: true }
+        ]
+      },
+      {
+        id: 'hok', name: 'Honor Of Kings', image: '',
+        packages: [
+          { id: 'hok-80', name: '80 Tokens', price: 3900, tag: 'Instant', active: true },
+          { id: 'hok-240', name: '240 Tokens', price: 11500, tag: 'Popular', active: true },
+          { id: 'hok-400', name: '400 Tokens', price: 18900, tag: 'Instant', active: true }
+        ]
+      },
+      {
+        id: 'ff', name: 'Free Fire', image: '',
+        packages: [
+          { id: 'ff-100', name: '100 Diamonds', price: 4100, tag: 'Instant', active: true },
+          { id: 'ff-310', name: '310 Diamonds', price: 12200, tag: 'Popular', active: true },
+          { id: 'ff-520', name: '520 Diamonds', price: 20200, tag: 'Instant', active: true }
+        ]
+      },
+      {
+        id: 'genshin', name: 'Genshin Impact', image: '',
+        packages: [
+          { id: 'gi-welkin', name: 'Welkin Moon', price: 19500, tag: 'Hot', active: true },
+          { id: 'gi-300', name: '300+30 Crystals', price: 19500, tag: 'Instant', active: true }
+        ]
+      },
+      {
+        id: 'expressvpn', name: 'ExpressVPN', image: '',
+        packages: [
+          { id: 'evpn-1m', name: '1 Month VIP', price: 12000, tag: 'Instant', active: true },
+          { id: 'evpn-3m', name: '3 Months VIP', price: 32000, tag: 'Popular', active: true }
+        ]
+      },
+      {
+        id: 'gemini', name: 'Gemini Pro', image: '',
+        packages: [
+          { id: 'gem-1m', name: '1 Month Pro', price: 25000, tag: 'Instant', active: true }
+        ]
+      },
+      {
+        id: 'bloodstrike', name: 'Blood Strike', image: '',
+        packages: [{ id: 'bs-100', name: '100 Gold', price: 3800, tag: 'Instant', active: true }, { id: 'bs-300', name: '300 Gold', price: 11200, tag: 'Instant', active: true }]
+      },
+      {
+        id: 'hsr', name: 'Honkai Star Rail', image: '',
+        packages: [{ id: 'hsr-pass', name: 'Express Pass', price: 19500, tag: 'Hot', active: true }, { id: 'hsr-300', name: '300 Shards', price: 19500, tag: 'Instant', active: true }]
+      },
+      {
+        id: 'eafc', name: 'EAFC Mobile', image: '',
+        packages: [{ id: 'fc-100', name: '100 FC Points', price: 4500, tag: 'Instant', active: true }, { id: 'fc-500', name: '500 FC Points', price: 21500, tag: 'Instant', active: true }]
+      },
+      {
+        id: 'bigo', name: 'BIGO Live', image: '',
+        packages: [{ id: 'bg-40', name: '40 Diamonds', price: 4200, tag: 'Instant', active: true }, { id: 'bg-200', name: '200 Diamonds', price: 20000, tag: 'Instant', active: true }]
+      },
+      {
+        id: 'phonebill', name: 'Phone Bill', image: '',
+        packages: [{ id: 'pb-1000', name: '1,000 MMK', price: 1000, tag: 'Instant', active: true }, { id: 'pb-5000', name: '5,000 MMK', price: 4900, tag: 'Popular', active: true }]
+      },
+      {
+        id: 'alight', name: 'Alight Motion', image: '',
+        packages: [{ id: 'am-1y', name: '1 Year Pro', price: 15000, tag: 'Instant', active: true }]
+      },
+      {
+        id: 'wink', name: 'Wink VIP', image: '',
+        packages: [{ id: 'wk-1m', name: '1 Month VIP', price: 14000, tag: 'Hot', active: true }]
+      },
+      {
+        id: 'picsart', name: 'Picsart Gold', image: '',
+        packages: [{ id: 'pa-1m', name: '1 Month Gold', price: 9500, tag: 'Instant', active: true }]
+      },
+      {
+        id: 'canva', name: 'Canva Pro', image: '',
+        packages: [{ id: 'cv-1y', name: '1 Year Pro', price: 18000, tag: 'Popular', active: true }]
+      }
+    ];
+
+    let state = {
+      currentView: 'dashboard',
+      adminOnline: true,
+      storeName: 'KAVXY GAMING STORE',
+      storeLogo: '',
+      supportHours: 'မနက် ၉နာရီ မှ ည ၁၁ ထိ',
+      orderFilter: 'all',
+      orderQuery: '',
+      topupFilter: 'all',
+      userQuery: '',
+      selectedGameId: 'mlbb',
+      selectedServer: 'Global',
+      catalog: JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
+      orders: [
+        { id: 'ORD-849201', title: 'Mobile Legends • Weekly Pass', gameId: '18492014 (2345)', phone: '09769841220', amount: 6700, status: 'စောင့်ဆိုင်း', timestamp: '10:42 PM' },
+        { id: 'ORD-849198', title: 'PUBG Mobile • 325 UC', gameId: '5129481029', phone: '09441234567', amount: 20500, status: 'ထည့်ပြီး', timestamp: '10:15 PM' }
+      ],
+      topups: [
+        { id: 'TOP-301920', user: 'Kaung', phone: '09769841220', bank: 'KBZ Pay', ref: 'Slip_8842.jpg', amount: 20000, status: 'စစ်ဆေးဆဲ', timestamp: '10:40 PM' },
+        { id: 'TOP-301905', user: 'Min Khant', phone: '09441234567', bank: 'WavePay', ref: 'Slip_7710.jpg', amount: 50000, status: 'အတည်ပြုပြီး', timestamp: '09:30 PM' }
+      ],
+      users: [
+        { id: 'U-101', name: 'Kaung', phone: '09769841220', balance: 0, tickets: 1, reseller: false },
+        { id: 'U-102', name: 'Min Khant', phone: '09441234567', balance: 45000, tickets: 3, reseller: true },
+        { id: 'U-103', name: 'Su Myat', phone: '09788112233', balance: 12500, tickets: 0, reseller: false }
+      ]
+    };
+
+    try {
+      const savedShared = localStorage.getItem(SHARED_CATALOG_KEY);
+      if (savedShared) {
+        const sc = JSON.parse(savedShared);
+        if (sc && Array.isArray(sc.games)) state.catalog = sc.games;
+        if (sc && sc.storeName) state.storeName = sc.storeName;
+        if (sc && sc.storeLogo) state.storeLogo = sc.storeLogo;
+        if (sc && sc.supportHours) state.supportHours = sc.supportHours;
+      }
+      const savedAdmin = localStorage.getItem(ADMIN_KEY);
+      if (savedAdmin) {
+        const p = JSON.parse(savedAdmin);
+        if (p && typeof p === 'object') {
+          state.adminOnline = typeof p.adminOnline === 'boolean' ? p.adminOnline : state.adminOnline;
+          if (Array.isArray(p.orders)) state.orders = p.orders;
+          if (Array.isArray(p.topups)) state.topups = p.topups;
+          if (Array.isArray(p.users)) state.users = p.users;
+        }
+      }
+      const storeRaw = localStorage.getItem(STORE_SYNC_KEY);
+      if (storeRaw) {
+        const sp = JSON.parse(storeRaw);
+        if (sp && Array.isArray(sp.orders)) {
+          sp.orders.forEach(so => {
+            if (!state.orders.some(o => o.id === so.id)) state.orders.unshift(so);
+          });
+        }
+        if (sp && Array.isArray(sp.topups)) {
+          sp.topups.forEach(st => {
+            if (!state.topups.some(t => t.id === st.id)) state.topups.unshift({ ...st, user: sp.user?.name || 'Customer', phone: sp.user?.phone || '-' });
+          });
+        }
+      }
+    } catch (e) {}
+
+    function persist() {
+      try {
+        localStorage.setItem(ADMIN_KEY, JSON.stringify({
+          adminOnline: state.adminOnline,
+          orders: state.orders,
+          topups: state.topups,
+          users: state.users
+        }));
+        // Sync Catalog, Prices, Images & Branding directly with User Storefront
+        localStorage.setItem(SHARED_CATALOG_KEY, JSON.stringify({
+          storeName: state.storeName,
+          storeLogo: state.storeLogo,
+          supportHours: state.supportHours,
+          adminOnline: state.adminOnline,
+          games: state.catalog
+        }));
+      } catch (e) {
+        showToast('သိမ်းဆည်းမှု ပမာဏ များနေပါသည်');
+      }
+    }
+
+    function syncUserToStorefront(phone, balanceDelta, ticketDelta) {
+      try {
+        const raw = localStorage.getItem(STORE_SYNC_KEY);
+        if (!raw) return;
+        const sp = JSON.parse(raw);
+        if (sp && sp.user && sp.user.phone === phone) {
+          sp.user.balance = Math.max(0, (sp.user.balance || 0) + balanceDelta);
+          sp.spinTickets = Math.max(0, (sp.spinTickets || 0) + ticketDelta);
+          localStorage.setItem(STORE_SYNC_KEY, JSON.stringify(sp));
+        }
+      } catch (e) {}
+    }
+
+    function compressImageFile(file, maxW, callback) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+
+    function makeSampleReceipt(bank, amount, ref) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="420" viewBox="0 0 320 420"><rect width="320" height="420" rx="18" fill="#f8fafc"/><rect width="320" height="74" rx="18" fill="#0b2a78"/><text x="160" y="45" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle">${bank} E-Receipt</text><circle cx="160" cy="122" r="24" fill="#10b981"/><text x="160" y="130" fill="#fff" font-family="sans-serif" font-size="22" font-weight="bold" text-anchor="middle">✓</text><text x="160" y="176" fill="#0f172a" font-family="sans-serif" font-size="24" font-weight="bold" text-anchor="middle">${Number(amount).toLocaleString()} MMK</text><text x="160" y="202" fill="#64748b" font-family="sans-serif" font-size="12" text-anchor="middle">Transfer Successful</text><line x1="28" y1="228" x2="292" y2="228" stroke="#cbd5e1" stroke-dasharray="4"/><text x="32" y="262" fill="#64748b" font-family="sans-serif" font-size="12">To Account</text><text x="288" y="262" fill="#0f172a" font-family="sans-serif" font-size="12" font-weight="bold" text-anchor="end">Kavxy Gaming Store</text><text x="32" y="294" fill="#64748b" font-family="sans-serif" font-size="12">Reference</text><text x="288" y="294" fill="#0f172a" font-family="sans-serif" font-size="12" font-weight="bold" text-anchor="end">${ref}</text><text x="32" y="326" fill="#64748b" font-family="sans-serif" font-size="12">Status</text><text x="288" y="326" fill="#059669" font-family="sans-serif" font-size="12" font-weight="bold" text-anchor="end">Completed</text></svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function openReceiptModal(title, subtitle, imgSrc, onApprove, onReject, defaultAmt) {
+      openModal('ပြေစာပုံ စစ်ဆေးရန်', `
+        <div class="space-y-3 text-xs">
+          <div class="p-2.5 rounded-xl bg-slate-100 flex items-center justify-between">
+            <span class="font-bold text-slate-900">${escapeHtml(title)}</span>
+            <span class="text-slate-600">${escapeHtml(subtitle)}</span>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-2 text-center">
+            <img src="${imgSrc}" alt="Payment Receipt" class="max-h-72 mx-auto rounded-lg object-contain shadow-sm" />
+          </div>
+          ${onApprove ? `
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">အတည်ပြုမည့် ငွေပမာဏ (ကျပ်)</label>
+              <input id="rcptAmtInput" type="number" min="100" value="${Number(defaultAmt || 0)}" placeholder="ငွေပမာဏ ရေးထည့်ပါ" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="rcptApproveBtn" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold">✓ အတည်ပြုမည်</button>
+              <button type="button" id="rcptRejectBtn" class="py-2.5 rounded-xl bg-rose-600 text-white font-bold">✕ ငြင်းပယ်မည်</button>
+            </div>
+          ` : ''}
+        </div>
+      `);
+      if (onApprove) document.getElementById('rcptApproveBtn').addEventListener('click', () => {
+        const amtEl = document.getElementById('rcptAmtInput');
+        const verifiedAmt = amtEl ? Number(amtEl.value) : Number(defaultAmt || 0);
+        if (!verifiedAmt || verifiedAmt < 100) { showToast('မှန်ကန်သော ငွေပမာဏ ထည့်သွင်းပါ'); return; }
+        closeModal();
+        onApprove(verifiedAmt);
+      });
+      if (onReject) document.getElementById('rcptRejectBtn').addEventListener('click', () => { closeModal(); onReject(); });
+    }
+
+
+    const SERVER_LABELS = {
+      'Global': '🌐 Global',
+      'Indonesia': '🇮🇩 Indonesia',
+      'Malaysia': '🇲🇾 Malaysia',
+      'Philippine': '🇵🇭 Philippine',
+      'Singapore': '🇸🇬 Singapore',
+      'Russia': '🇷🇺 Russia',
+      'Myanmar': '🇲🇲 Myanmar',
+      'New state': '🌐 New state'
+    };
+    function getGameServers(game) {
+      if (Array.isArray(game.servers) && game.servers.length) return game.servers;
+      if (game.id === 'mlbb') return ['Global', 'Indonesia', 'Malaysia', 'Philippine', 'Singapore', 'Russia', 'Myanmar'];
+      if (game.id === 'pubg') return ['Global', 'New state'];
+      return ['Global'];
+    }
+    function getPkgGroup(pkg) {
+      if (pkg.group) return pkg.group;
+      if (pkg.tag === 'Bundle' || pkg.tag === 'Hot' || pkg.tag === 'Pass') return 'Pass & Bundles';
+      if (pkg.tag === '2x Bonus') return '2x Diamonds';
+      return 'Normal Packages';
+    }
+    function getGameGroups(game) {
+      const set = new Set(Array.isArray(game.groups) ? game.groups : []);
+      game.packages.forEach(p => set.add(getPkgGroup(p)));
+      if (!set.size) set.add('Normal Packages');
+      return Array.from(set);
+    }
+
+    function getPkgPrice(pkg, server) {
+      if (pkg.serverPrices && typeof pkg.serverPrices[server] === 'number') return pkg.serverPrices[server];
+      return Number(pkg.price || 0);
+    }
+
+    function formatMMK(n) { return Number(n || 0).toLocaleString('en-US') + ' ကျပ်'; }
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('hidden'); el.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 2500);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      const ov = document.getElementById('modalOverlay');
+      ov.classList.remove('hidden'); ov.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeModal() {
+      const ov = document.getElementById('modalOverlay');
+      ov.classList.add('hidden'); ov.classList.remove('flex');
+    }
+
+    function navigate(view) {
+      state.currentView = view;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function renderHeaderAndNav() {
+      const logoEl = document.getElementById('adminHeaderLogo');
+      if (state.storeLogo) {
+        logoEl.innerHTML = `<img src="${state.storeLogo}" alt="Logo" class="w-full h-full object-cover" />`;
+      } else {
+        logoEl.innerHTML = `<i data-lucide="shield-check" class="w-5 h-5 text-sky-400"></i>`;
+      }
+
+      const stBtn = document.getElementById('adminStatusToggle');
+      const stTxt = document.getElementById('adminStatusText');
+      stTxt.textContent = state.adminOnline ? 'Online' : 'Offline';
+      stBtn.className = `px-3 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 border ${state.adminOnline ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-rose-100 text-rose-800 border-rose-200'}`;
+      stBtn.querySelector('span').className = `w-2 h-2 rounded-full ${state.adminOnline ? 'bg-emerald-500' : 'bg-rose-500'}`;
+
+      document.getElementById('menuBtn').addEventListener('click', () => document.getElementById('drawerOverlay').classList.remove('hidden'));
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => document.getElementById('drawerOverlay').classList.add('hidden'));
+    document.getElementById('drawerOverlay').addEventListener('click', e => { if (e.target.id === 'drawerOverlay') document.getElementById('drawerOverlay').classList.add('hidden'); });
+    document.querySelectorAll('[data-drawer-nav]').forEach(b => b.addEventListener('click', () => {
+      document.getElementById('drawerOverlay').classList.add('hidden');
+      navigate(b.getAttribute('data-drawer-nav'));
+    }));
+    document.getElementById('drawerSettingsBtn').addEventListener('click', () => {
+      document.getElementById('drawerOverlay').classList.add('hidden');
+      document.getElementById('openSettingsBtn').click();
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(b => {
+        const nav = b.getAttribute('data-nav');
+        const active = nav === state.currentView || (state.currentView === 'game_prices' && nav === 'games');
+        b.classList.toggle('bg-white/20', active);
+        b.classList.toggle('border-white', active);
+        b.classList.toggle('border-white/55', !active);
+      });
+    }
+
+    function render() {
+      renderHeaderAndNav();
+      const main = document.getElementById('mainContent');
+      if (state.currentView === 'dashboard') { main.innerHTML = renderDashboard(); bindDashboard(); }
+      else if (state.currentView === 'orders') { main.innerHTML = renderOrders(); bindOrders(); }
+      else if (state.currentView === 'topups') { main.innerHTML = renderTopUps(); bindTopUps(); }
+      else if (state.currentView === 'games') { main.innerHTML = renderGames(); bindGames(); }
+      else if (state.currentView === 'game_prices') { main.innerHTML = renderGamePrices(); bindGamePrices(); }
+      else if (state.currentView === 'users') { main.innerHTML = renderUsers(); bindUsers(); }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ---------- 1. DASHBOARD ----------
+    function renderDashboard() {
+      const pendingOrders = state.orders.filter(o => o.status === 'စောင့်ဆိုင်း').length;
+      const pendingTopUps = state.topups.filter(t => t.status === 'စစ်ဆေးဆဲ').length;
+      const revenue = state.orders.filter(o => o.status === 'ထည့်ပြီး').reduce((s, o) => s + Number(o.amount || 0), 0);
+
+      return `
+        <div class="space-y-3.5 fade-in">
+          <div class="bg-white rounded-2xl p-4 shadow-md">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <div class="text-xs font-bold text-slate-500">Overview</div>
+                <div class="text-base font-extrabold text-slate-900">${escapeHtml(state.storeName)}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">✓ User Synced</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+                <div class="text-[11px] font-semibold text-blue-800">အောင်မြင်ပြီး ရောင်းရငွေ</div>
+                <div class="text-sm font-extrabold text-blue-950 mt-1">${formatMMK(revenue)}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="text-[11px] font-semibold text-amber-800">စောင့်ဆိုင်း Order များ</div>
+                <div class="text-sm font-extrabold text-amber-950 mt-1">${pendingOrders} ခု</div>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div class="text-[11px] font-semibold text-emerald-800">စစ်ဆေးဆဲ ငွေဖြည့်</div>
+                <div class="text-sm font-extrabold text-emerald-950 mt-1">${pendingTopUps} ခု</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
+                <div class="text-[11px] font-semibold text-slate-700">ဂိမ်းအမျိုးအစားများ</div>
+                <div class="text-sm font-extrabold text-slate-900 mt-1">${state.catalog.length} ခု</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl overflow-hidden shadow-md">
+            <div class="bg-[#141b2d] px-4 py-2.5 text-xs font-bold text-white flex items-center justify-between">
+              <span>အမြန်စီမံရန် (Quick Actions)</span>
+              <i data-lucide="zap" class="w-4 h-4 text-sky-400"></i>
+            </div>
+            <div class="p-3 grid grid-cols-2 gap-2.5">
+              <button type="button" id="qaOrders" class="p-3 rounded-xl border border-slate-200 hover:bg-blue-50 text-left">
+                <div class="text-xs font-extrabold text-slate-900">Order စစ်ဆေးရန်</div>
+                <div class="text-[11px] text-amber-600 font-bold mt-0.5">${pendingOrders} pending</div>
+              </button>
+              <button type="button" id="qaTopUps" class="p-3 rounded-xl border border-slate-200 hover:bg-blue-50 text-left">
+                <div class="text-xs font-extrabold text-slate-900">ငွေဖြည့် အတည်ပြုရန်</div>
+                <div class="text-[11px] text-emerald-600 font-bold mt-0.5">${pendingTopUps} pending</div>
+              </button>
+              <button type="button" id="qaGames" class="p-3 rounded-xl border border-slate-200 hover:bg-blue-50 text-left">
+                <div class="text-xs font-extrabold text-slate-900">ပုံနှင့် ဈေးနှုန်းပြင်ရန်</div>
+                <div class="text-[11px] text-blue-700 font-bold mt-0.5">Syncs to User</div>
+              </button>
+              <button type="button" id="qaUsers" class="p-3 rounded-xl border border-slate-200 hover:bg-blue-50 text-left">
+                <div class="text-xs font-extrabold text-slate-900">User ငွေထည့်/နုတ်</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${state.users.length} accounts</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindDashboard() {
+      document.getElementById('qaOrders').addEventListener('click', () => navigate('orders'));
+      document.getElementById('qaTopUps').addEventListener('click', () => navigate('topups'));
+      document.getElementById('qaGames').addEventListener('click', () => navigate('games'));
+      document.getElementById('qaUsers').addEventListener('click', () => navigate('users'));
+    }
+
+    // ---------- 2. ORDERS ----------
+    function renderOrders() {
+      const q = state.orderQuery.trim().toLowerCase();
+      const list = state.orders.filter(o => {
+        const stOk = state.orderFilter === 'all' || o.status === state.orderFilter;
+        const qOk = !q || o.id.toLowerCase().includes(q) || (o.gameId || '').toLowerCase().includes(q) || o.title.toLowerCase().includes(q);
+        return stOk && qOk;
+      });
+      const filters = ['all', 'စောင့်ဆိုင်း', 'ထည့်ပြီး', 'မအောင်မြင်', 'ပြန်အမ်းပြီး'];
+
+      return `
+        <div class="bg-white rounded-2xl overflow-hidden shadow-lg fade-in">
+          <div class="bg-[#141b2d] px-4 py-3 flex items-center justify-between text-white">
+            <span class="text-sm font-bold">Order စီမံခန့်ခွဲမှု</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">${list.length} ခု</span>
+          </div>
+          <div class="p-3.5 space-y-3">
+            <input id="admOrdSearch" type="text" value="${escapeHtml(state.orderQuery)}" placeholder="Order ID သို့ Game ID ရှာရန်..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
+            <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5">
+              ${filters.map(f => `
+                <button type="button" data-adm-of="${f}" class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border ${state.orderFilter === f ? 'bg-[#141b2d] text-white border-[#141b2d]' : 'bg-white text-slate-600 border-slate-200'}">${f === 'all' ? 'အားလုံး' : f}</button>
+              `).join('')}
+            </div>
+            <div class="space-y-2.5">
+              ${list.length ? list.map(o => `
+                <div class="p-3 rounded-xl border border-slate-200 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-extrabold text-slate-900">${escapeHtml(o.title)}</div>
+                      <div class="text-[11px] text-slate-500">ID: ${escapeHtml(o.gameId || '-')} • ${escapeHtml(o.id)}</div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-xs font-extrabold text-blue-700">${formatMMK(o.amount)}</div>
+                      <span class="text-[10px] font-bold ${o.status === 'ထည့်ပြီး' ? 'text-emerald-600' : o.status === 'စောင့်ဆိုင်း' ? 'text-amber-600' : 'text-rose-600'}">${escapeHtml(o.status)}</span>
+                    </div>
+                  </div>
+                  ${o.slipImage ? `<button type="button" data-view-ord-slip="${o.id}" class="w-full py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold flex items-center justify-center gap-1"><i data-lucide="image" class="w-3.5 h-3.5"></i> ပြေစာပုံကြည့်ရန်</button>` : ''}
+                  ${o.status === 'စောင့်ဆိုင်း' ? `
+                    <div class="grid grid-cols-3 gap-1.5 pt-1">
+                      <button type="button" data-ord-act="ထည့်ပြီး" data-ord-id="${o.id}" class="py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">✓ ထည့်ပြီး</button>
+                      <button type="button" data-ord-act="မအောင်မြင်" data-ord-id="${o.id}" class="py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold">✕ ပယ်ဖျက်</button>
+                      <button type="button" data-ord-act="ပြန်အမ်းပြီး" data-ord-id="${o.id}" class="py-1.5 rounded-lg bg-slate-700 text-white text-[11px] font-bold">↺ ပြန်အမ်း</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('') : '<div class="py-6 text-center text-xs text-slate-500">Order မရှိပါ</div>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindOrders() {
+      const sEl = document.getElementById('admOrdSearch');
+      sEl.addEventListener('input', e => {
+        state.orderQuery = e.target.value; render();
+        const next = document.getElementById('admOrdSearch');
+        if (next) { next.focus(); next.setSelectionRange(state.orderQuery.length, state.orderQuery.length); }
+      });
+      document.querySelectorAll('[data-adm-of]').forEach(b => b.addEventListener('click', () => { state.orderFilter = b.getAttribute('data-adm-of'); render(); }));
+      document.querySelectorAll('[data-view-ord-slip]').forEach(b => b.addEventListener('click', () => {
+        const ord = state.orders.find(x => x.id === b.getAttribute('data-view-ord-slip'));
+        if (ord && ord.slipImage) openReceiptModal(ord.title, formatMMK(ord.amount), ord.slipImage);
+      }));
+      document.querySelectorAll('[data-ord-act]').forEach(b => b.addEventListener('click', () => {
+        const ord = state.orders.find(x => x.id === b.getAttribute('data-ord-id'));
+        if (ord) {
+          ord.status = b.getAttribute('data-ord-act');
+          persist();
+          showToast(`${ord.id} ကို "${ord.status}" အဖြစ် ပြောင်းလဲပြီးပါပြီ`);
+          render();
+        }
+      }));
+    }
+
+    // ---------- 3. TOP-UPS ----------
+    function renderTopUps() {
+      const list = state.topups.filter(t => state.topupFilter === 'all' || t.status === state.topupFilter);
+      return `
+        <div class="bg-white rounded-2xl overflow-hidden shadow-lg fade-in">
+          <div class="bg-[#141b2d] px-4 py-3 flex items-center justify-between text-white">
+            <span class="text-sm font-bold">ငွေဖြည့်တောင်းဆိုမှုများ</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">${list.length} ခု</span>
+          </div>
+          <div class="p-3.5 space-y-3">
+            <div class="flex items-center gap-1.5">
+              ${['all', 'စစ်ဆေးဆဲ', 'အတည်ပြုပြီး', 'ငြင်းပယ်ပြီး'].map(f => `
+                <button type="button" data-adm-tf="${f}" class="px-3 py-1 rounded-full text-[11px] font-bold border ${state.topupFilter === f ? 'bg-[#141b2d] text-white border-[#141b2d]' : 'bg-white text-slate-600 border-slate-200'}">${f === 'all' ? 'အားလုံး' : f}</button>
+              `).join('')}
+            </div>
+            <div class="space-y-2.5">
+              ${list.length ? list.map(t => `
+                <div class="p-3 rounded-xl border border-slate-200 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-extrabold text-slate-900">${escapeHtml(t.user || 'Customer')} (${escapeHtml(t.phone || '-')})</div>
+                      <div class="text-[11px] text-slate-500">${escapeHtml(t.bank)} • ${escapeHtml(t.ref || t.id)}</div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-xs font-extrabold text-emerald-700">+${formatMMK(t.amount)}</div>
+                      <span class="text-[10px] font-bold ${t.status === 'အတည်ပြုပြီး' ? 'text-emerald-600' : t.status === 'စစ်ဆေးဆဲ' ? 'text-amber-600' : 'text-rose-600'}">${escapeHtml(t.status)}</span>
+                    </div>
+                  </div>
+                  <button type="button" data-view-tp-slip="${t.id}" class="w-full py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold flex items-center justify-center gap-1"><i data-lucide="image" class="w-3.5 h-3.5"></i> ပြေစာပုံကြည့်ရန်</button>
+                  ${t.status === 'စစ်ဆေးဆဲ' ? `
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                      <button type="button" data-tp-act="approve" data-tp-id="${t.id}" class="py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">✓ အတည်ပြုမည်</button>
+                      <button type="button" data-tp-act="reject" data-tp-id="${t.id}" class="py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold">✕ ငြင်းပယ်မည်</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('') : '<div class="py-6 text-center text-xs text-slate-500">မှတ်တမ်း မရှိပါ</div>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindTopUps() {
+      document.querySelectorAll('[data-adm-tf]').forEach(b => b.addEventListener('click', () => { state.topupFilter = b.getAttribute('data-adm-tf'); render(); }));
+      document.querySelectorAll('[data-view-tp-slip]').forEach(b => b.addEventListener('click', () => {
+        const tp = state.topups.find(x => x.id === b.getAttribute('data-view-tp-slip'));
+        if (!tp) return;
+        const img = tp.slipImage || makeSampleReceipt(tp.bank || 'KBZ Pay', tp.amount, tp.ref || tp.id);
+        const canAct = tp.status === 'စစ်ဆေးဆဲ';
+        openReceiptModal(
+          `${tp.user || 'Customer'} (${tp.bank})`,
+          formatMMK(tp.amount),
+          img,
+          canAct ? (verifiedAmt) => {
+            tp.amount = verifiedAmt;
+            tp.status = 'အတည်ပြုပြီး';
+            const u = state.users.find(x => x.phone === tp.phone);
+            if (u) { u.balance += verifiedAmt; u.tickets += 1; }
+            syncUserToStorefront(tp.phone, verifiedAmt, 1);
+            persist(); showToast(`${formatMMK(verifiedAmt)} အတည်ပြုပြီး`); render();
+          } : null,
+          canAct ? () => {
+            tp.status = 'ငြင်းပယ်ပြီး';
+            persist(); showToast(`${tp.id} ကို ငြင်းပယ်ပြီးပါပြီ`); render();
+          } : null,
+          tp.amount
+        );
+      }));
+      document.querySelectorAll('[data-tp-act]').forEach(b => b.addEventListener('click', () => {
+        const tp = state.topups.find(x => x.id === b.getAttribute('data-tp-id'));
+        if (!tp) return;
+        if (b.getAttribute('data-tp-act') === 'approve') {
+          tp.status = 'အတည်ပြုပြီး';
+          const u = state.users.find(x => x.phone === tp.phone);
+          if (u) { u.balance += Number(tp.amount || 0); u.tickets += 1; }
+          syncUserToStorefront(tp.phone, Number(tp.amount || 0), 1);
+          showToast(`${formatMMK(tp.amount)} အတည်ပြုပြီး User Wallet ထဲထည့်ပြီးပါပြီ`);
+        } else {
+          tp.status = 'ငြင်းပယ်ပြီး';
+          showToast(`${tp.id} ကို ငြင်းပယ်ပြီးပါပြီ`);
+        }
+        persist();
+        render();
+      }));
+    }
+
+    // ---------- 4. GAMES & GAME BOXES + SEPARATE PRICE LIST PAGE ----------
+    function renderGames() {
+      return `
+        <div class="fade-in">
+          <div class="bg-white rounded-2xl overflow-hidden shadow-lg">
+            <div class="bg-[#141b2d] px-4 py-3 flex items-center justify-between text-white">
+              <div>
+                <div class="text-sm font-bold">Game Box များ (${state.catalog.length})</div>
+                <div class="text-[10px] text-sky-300">Box ကို နှိပ်ပြီး ပုံတင်ပါ — ပြီးလျှင် Price List စာမျက်နှာသို့ ရောက်ပါမည်</div>
+              </div>
+              <button type="button" id="addGameBoxBtn" class="px-2.5 py-1 rounded-lg bg-blue-600 text-[11px] font-bold shrink-0">+ Game Box</button>
+            </div>
+
+            <div class="p-3 grid grid-cols-3 gap-2.5">
+              ${state.catalog.map(g => `
+                <button type="button" data-game-box="${g.id}" class="flex flex-col gap-1 text-left group">
+                  <div class="w-full aspect-square rounded-2xl overflow-hidden relative border-2 ${state.selectedGameId === g.id ? 'border-blue-600 ring-2 ring-blue-300' : 'border-slate-200'} bg-gradient-to-br from-blue-600 to-indigo-800 flex flex-col items-center justify-center p-1.5 shadow-sm ${g.enabled === false ? 'opacity-50 grayscale' : ''}">
+                    ${g.image
+                      ? `<img src="${g.image}" alt="${escapeHtml(g.name)}" class="w-full h-full object-cover absolute inset-0" />`
+                      : `<i data-lucide="image-plus" class="w-6 h-6 text-white/90 mb-1"></i>
+                         <span class="text-[10px] font-bold text-white text-center leading-tight line-clamp-2">${escapeHtml(g.name)}</span>`
+                    }
+                    ${g.enabled === false ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold z-10">ပိတ်ထား</span>` : ''}
+                    <span class="absolute bottom-1.5 right-1.5 w-6 h-6 rounded-full bg-[#141b2d]/85 text-white flex items-center justify-center shadow">
+                      <i data-lucide="camera" class="w-3 h-3"></i>
+                    </span>
+                  </div>
+                  <div class="text-[10px] font-bold text-slate-800 text-center truncate w-full px-0.5">${escapeHtml(g.name)}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openGameBoxModal(game) {
+      openModal(`${game.name} — ပုံထည့်ရန်`, `
+        <div class="space-y-3 text-xs">
+          <div class="w-32 h-32 mx-auto rounded-2xl overflow-hidden border-2 border-blue-200 bg-gradient-to-br from-blue-600 to-indigo-800 flex items-center justify-center">
+            ${game.image
+              ? `<img src="${game.image}" alt="${escapeHtml(game.name)}" class="w-full h-full object-cover" />`
+              : `<span class="text-white font-bold text-center px-2">${escapeHtml(game.name)}</span>`}
+          </div>
+          <label class="w-full py-2.5 rounded-xl bg-[#141b2d] hover:bg-slate-800 text-white font-bold flex items-center justify-center gap-2 cursor-pointer">
+            <input id="gbImgFile" type="file" accept="image/*" class="hidden" />
+            <i data-lucide="upload" class="w-4 h-4"></i> ပုံတင်ပြီး Price List သို့သွားမည်
+          </label>
+          <div class="flex gap-2">
+            <input id="gbUrlInp" type="url" value="${escapeHtml(game.image.startsWith('http') ? game.image : '')}" placeholder="သို့မဟုတ် Image URL ထည့်ပါ..." class="flex-1 px-3 py-2 border rounded-xl" />
+            <button type="button" id="gbUrlSaveBtn" class="px-3 py-2 rounded-xl bg-blue-700 text-white font-bold">Save</button>
+          </div>
+          <div class="grid ${game.image ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+            <button type="button" id="gbGoPricesBtn" class="py-2 rounded-xl bg-blue-50 text-blue-800 font-bold border border-blue-200">Price List ကြည့်မည် →</button>
+            ${game.image ? `<button type="button" id="gbResetBtn" class="py-2 rounded-xl bg-slate-100 text-slate-700 font-bold border border-slate-200">မူလပုံ Reset</button>` : ''}
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
+            <button type="button" id="gbToggleEnableBtn" class="py-2 rounded-xl font-bold border ${game.enabled === false ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
+              ${game.enabled === false ? '▶ ပြန်ဖွင့်မည်' : '⏸ ခနပိတ်မည်'}
+            </button>
+            <button type="button" id="gbDeleteBtn" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">🗑 ဖျက်မည်</button>
+          </div>
+          <div id="gbDelConfirmBox" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-center space-y-2">
+            <div class="text-rose-800 font-bold">${escapeHtml(game.name)} ကို အပြီးဖျက်မလား?</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="gbDelCancelBtn" class="py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold">မဖျက်ပါ</button>
+              <button type="button" id="gbDelConfirmBtn" class="py-1.5 rounded-lg bg-rose-600 text-white font-bold">သေချာတယ် ဖျက်မည်</button>
+            </div>
+          </div>
+        </div>
+      `);
+
+      document.getElementById('gbImgFile').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        compressImageFile(f, 360, dataUrl => {
+          game.image = dataUrl;
+          persist();
+          closeModal();
+          showToast(game.name + ' ပုံတင်ပြီး — Price List စာမျက်နှာသို့ ရောက်ပါပြီ');
+          navigate('game_prices');
+        });
+      });
+
+      document.getElementById('gbUrlSaveBtn').addEventListener('click', () => {
+        const u = document.getElementById('gbUrlInp').value.trim();
+        if (!u) return;
+        game.image = u;
+        persist();
+        closeModal();
+        showToast(game.name + ' ပုံသိမ်းပြီး — Price List စာမျက်နှာသို့ ရောက်ပါပြီ');
+        navigate('game_prices');
+      });
+
+      document.getElementById('gbGoPricesBtn').addEventListener('click', () => {
+        closeModal();
+        navigate('game_prices');
+      });
+
+      const resetBtn = document.getElementById('gbResetBtn');
+      if (resetBtn) resetBtn.addEventListener('click', () => {
+        game.image = '';
+        persist();
+        closeModal();
+        showToast('မူလပုံသို့ ပြန်ပြောင်းပြီး');
+        render();
+      });
+
+      document.getElementById('gbToggleEnableBtn').addEventListener('click', () => {
+        game.enabled = game.enabled === false ? true : false;
+        persist();
+        closeModal();
+        showToast(game.name + (game.enabled === false ? ' ကို ခနပိတ်ထားပါပြီ' : ' ကို ပြန်ဖွင့်ပြီးပါပြီ'));
+        render();
+      });
+
+      document.getElementById('gbDeleteBtn').addEventListener('click', () => {
+        document.getElementById('gbDelConfirmBox').classList.remove('hidden');
+      });
+      document.getElementById('gbDelCancelBtn').addEventListener('click', () => {
+        document.getElementById('gbDelConfirmBox').classList.add('hidden');
+      });
+      document.getElementById('gbDelConfirmBtn').addEventListener('click', () => {
+        state.catalog = state.catalog.filter(x => x.id !== game.id);
+        if (state.catalog.length) state.selectedGameId = state.catalog[0].id;
+        persist();
+        closeModal();
+        showToast(game.name + ' Game Box ကို ဖျက်ပြီးပါပြီ');
+        render();
+      });
+    }
+
+    function bindGames() {
+      document.querySelectorAll('[data-game-box]').forEach(b => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-game-box');
+        state.selectedGameId = id;
+        const g = state.catalog.find(x => x.id === id);
+        if (g) openGameBoxModal(g);
+      }));
+
+      document.getElementById('addGameBoxBtn').addEventListener('click', () => {
+        openModal('Game Box အသစ်ထည့်ရန်', `
+          <div class="space-y-2.5 text-xs">
+            <input id="ngName" type="text" placeholder="Game Name (ဥပမာ Valorant)" class="w-full px-3 py-2 border rounded-xl" />
+            <button type="button" id="saveNewGameBtn" class="w-full py-2.5 rounded-xl bg-[#141b2d] text-white font-bold">Game Box ထည့်မည်</button>
+          </div>
+        `);
+        document.getElementById('saveNewGameBtn').addEventListener('click', () => {
+          const nm = document.getElementById('ngName').value.trim();
+          if (!nm) return;
+          const id = 'g-' + Date.now();
+          state.catalog.push({ id, name: nm, image: '', packages: [{ id: 'p-' + Date.now(), name: 'Standard Pack', price: 5000, tag: 'Instant', active: true }] });
+          state.selectedGameId = id;
+          persist();
+          closeModal();
+          showToast('Game Box အသစ်ထည့်ပြီးပါပြီ');
+          render();
+        });
+      });
+    }
+
+    // ---------- 4B. SEPARATE PRICE LIST PAGE (Named Groups, Delete Package, Server Prices & Images) ----------
+    function renderGamePrices() {
+      const game = state.catalog.find(g => g.id === state.selectedGameId) || state.catalog[0];
+      const servers = getGameServers(game);
+      if (!servers.includes(state.selectedServer)) state.selectedServer = servers[0];
+      const groups = getGameGroups(game);
+
+      return `
+        <div class="space-y-3 fade-in">
+          <div class="bg-white rounded-2xl overflow-hidden shadow-lg">
+            <div class="bg-[#141b2d] px-4 py-3 flex items-center justify-between gap-2 text-white">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <button type="button" id="gpBackBtn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </button>
+                <div class="w-8 h-8 rounded-lg bg-blue-600 overflow-hidden flex items-center justify-center shrink-0">
+                  ${game.image ? `<img src="${game.image}" class="w-full h-full object-cover" />` : `<i data-lucide="gamepad-2" class="w-4 h-4 text-white"></i>`}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold truncate">${escapeHtml(game.name)}</div>
+                  <div class="text-[10px] text-sky-300">Price List &amp; Groups</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" id="addGroupBtn" class="px-2 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold">+ အစု</button>
+                <button type="button" id="addServerBtn" class="px-2 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold">+ Server</button>
+                <button type="button" id="addPkgBtn" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-[10px] font-bold">+ Package</button>
+              </div>
+            </div>
+
+            <!-- Server Selector Pills + Disable/Enable Server Toggle -->
+            <div class="px-3.5 pt-3 pb-2 border-b border-slate-100">
+              ${(() => {
+                const disabledList = Array.isArray(game.disabledServers) ? game.disabledServers : [];
+                const isSvDisabled = disabledList.includes(state.selectedServer);
+                return `
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <div class="text-[11px] font-bold text-slate-500">Server: <span class="${isSvDisabled ? 'text-rose-600 line-through' : 'text-blue-700'}">${escapeHtml(state.selectedServer)}</span></div>
+                    <button type="button" id="toggleServerBtn" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border ${isSvDisabled ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
+                      ${isSvDisabled ? '▶ Server ပြန်ဖွင့်မည်' : '⏸ ဤ Server ခနပိတ်မည်'}
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-1">
+                    ${servers.map(sv => {
+                      const dis = disabledList.includes(sv);
+                      const active = state.selectedServer === sv;
+                      return `<button type="button" data-gp-server="${escapeHtml(sv)}" class="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border ${active ? 'bg-[#141b2d] text-white border-[#141b2d]' : dis ? 'bg-rose-50 text-rose-500 border-rose-200 opacity-75' : 'bg-slate-100 text-slate-700 border-slate-200'}">${escapeHtml(SERVER_LABELS[sv] || '🌐 ' + sv)}${dis ? ' (ပိတ်)' : ''}</button>`;
+                    }).join('')}
+                  </div>
+                `;
+              })()}
+            </div>
+
+            <!-- Grouped Package Lists -->
+            <div class="p-3.5 space-y-4">
+              ${groups.map(grp => {
+                const grpPkgs = game.packages.filter(p => getPkgGroup(p) === grp);
+                return `
+                  <div class="rounded-2xl border border-slate-200 overflow-hidden">
+                    <div class="bg-blue-50 px-3 py-2 border-b border-blue-100 flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-xs font-extrabold text-blue-950 truncate">${escapeHtml(grp)}</span>
+                        <span class="px-1.5 py-0.5 rounded-full bg-blue-200/70 text-blue-900 text-[10px] font-bold">${grpPkgs.length}</span>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-rename-grp="${escapeHtml(grp)}" class="px-2 py-1 rounded-lg bg-white border border-blue-200 text-blue-800 text-[10px] font-bold">နာမည်ပြောင်း</button>
+                        <button type="button" data-add-in-grp="${escapeHtml(grp)}" class="px-2 py-1 rounded-lg bg-blue-700 text-white text-[10px] font-bold">+ ထည့်</button>
+                      </div>
+                    </div>
+                    <div class="p-2.5 space-y-2 bg-white">
+                      ${grpPkgs.length ? grpPkgs.map(p => {
+                        const svPrice = getPkgPrice(p, state.selectedServer);
+                        return `
+                          <div class="p-2 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                              <button type="button" data-pkg-img="${p.id}" title="ပုံတင်ရန်" class="w-11 h-11 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center relative overflow-hidden shrink-0">
+                                ${p.image ? `<img src="${p.image}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" />` : `<span class="text-base">💎</span>`}
+                                <span class="absolute bottom-0 right-0 w-4 h-4 rounded-tl-md bg-[#141b2d]/85 text-white flex items-center justify-center">
+                                  <i data-lucide="camera" class="w-2.5 h-2.5"></i>
+                                </span>
+                              </button>
+                              <div class="min-w-0">
+                                <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(p.name)}</div>
+                                <div class="text-xs font-bold text-blue-700">${formatMMK(svPrice)}</div>
+                              </div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                              <button type="button" data-edit-pkg="${p.id}" class="px-2 py-1.5 rounded-lg bg-[#141b2d] text-white text-[10px] font-bold">ပြင်</button>
+                              <button type="button" data-toggle-pkg="${p.id}" class="px-2 py-1.5 rounded-lg text-[10px] font-bold ${p.active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${p.active !== false ? 'On' : 'Off'}</button>
+                              <button type="button" data-del-pkg="${p.id}" title="ဖျက်မည်" class="px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-bold">🗑</button>
+                            </div>
+                          </div>
+                        `;
+                      }).join('') : '<div class="py-3 text-center text-[11px] text-slate-400">ဤအစုထဲတွင် Package မရှိသေးပါ</div>'}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openPkgImageModal(game, pkg) {
+      openModal(`${pkg.name} — Package ပုံတင်ရန်`, `
+        <div class="space-y-3 text-xs">
+          <div class="w-28 h-28 mx-auto rounded-2xl overflow-hidden border-2 border-sky-200 bg-sky-50 flex items-center justify-center">
+            ${pkg.image ? `<img src="${pkg.image}" class="w-full h-full object-cover" />` : '<span class="text-3xl">💎</span>'}
+          </div>
+          <label class="w-full py-2.5 rounded-xl bg-[#141b2d] hover:bg-slate-800 text-white font-bold flex items-center justify-center gap-2 cursor-pointer">
+            <input id="pkImgFile" type="file" accept="image/*" class="hidden" />
+            <i data-lucide="upload" class="w-4 h-4"></i> ဖုန်း/ကွန်ပျူတာမှ ပုံတင်မည်
+          </label>
+          <div class="flex gap-2">
+            <input id="pkUrlInp" type="url" value="${escapeHtml((pkg.image || '').startsWith('http') ? pkg.image : '')}" placeholder="သို့မဟုတ် Image URL ထည့်ပါ..." class="flex-1 px-3 py-2 border rounded-xl" />
+            <button type="button" id="pkUrlSaveBtn" class="px-3 py-2 rounded-xl bg-blue-700 text-white font-bold">Save</button>
+          </div>
+          ${pkg.image ? `<button type="button" id="pkResetImgBtn" class="w-full py-2 rounded-xl bg-rose-50 text-rose-700 font-bold border border-rose-200">မူလပုံ Reset</button>` : ''}
+        </div>
+      `);
+      document.getElementById('pkImgFile').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        compressImageFile(f, 240, dataUrl => {
+          pkg.image = dataUrl; persist(); closeModal();
+          showToast(pkg.name + ' ပုံတင်ပြီး (User ဘက်သို့ Sync ပြီး)'); render();
+        });
+      });
+      document.getElementById('pkUrlSaveBtn').addEventListener('click', () => {
+        const u = document.getElementById('pkUrlInp').value.trim();
+        if (!u) return;
+        pkg.image = u; persist(); closeModal(); showToast('Package ပုံသိမ်းပြီးပါပြီ'); render();
+      });
+      const rst = document.getElementById('pkResetImgBtn');
+      if (rst) rst.addEventListener('click', () => { pkg.image = ''; persist(); closeModal(); showToast('မူလပုံသို့ ပြန်ပြောင်းပြီး'); render(); });
+    }
+
+    function openAddPkgModal(game, defaultGroup) {
+      const groups = getGameGroups(game);
+      openModal(`${game.name} (${state.selectedServer}) — Package အသစ်`, `
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <label class="block font-bold mb-1">အစု (Group)</label>
+            <select id="npGroup" class="w-full px-3 py-2 border rounded-xl bg-white">
+              ${groups.map(gr => `<option value="${escapeHtml(gr)}" ${gr === defaultGroup ? 'selected' : ''}>${escapeHtml(gr)}</option>`).join('')}
+            </select>
+          </div>
+          <input id="npName" type="text" placeholder="Package Name (ဥပမာ 257 💎)" class="w-full px-3 py-2 border rounded-xl" />
+          <input id="npPrice" type="number" placeholder="Price (MMK)" class="w-full px-3 py-2 border rounded-xl" />
+          <button type="button" id="saveNewPkgBtn" class="w-full py-2.5 rounded-xl bg-[#141b2d] text-white font-bold">ထည့်သွင်းမည်</button>
+        </div>
+      `);
+      document.getElementById('saveNewPkgBtn').addEventListener('click', () => {
+        const grp = document.getElementById('npGroup').value;
+        const n = document.getElementById('npName').value.trim();
+        const pr = Number(document.getElementById('npPrice').value);
+        if (!n || !pr) { showToast('အမည်နှင့် ဈေးနှုန်း ထည့်ပါ'); return; }
+        const svPrices = {}; svPrices[state.selectedServer] = pr;
+        game.packages.unshift({ id: 'pkg-' + Date.now(), name: n, price: pr, tag: 'Instant', group: grp, active: true, image: '', serverPrices: svPrices });
+        persist(); closeModal(); showToast('Package အသစ်ထည့်ပြီးပါပြီ'); render();
+      });
+    }
+
+    function bindGamePrices() {
+      const game = state.catalog.find(g => g.id === state.selectedGameId) || state.catalog[0];
+      document.getElementById('gpBackBtn').addEventListener('click', () => navigate('games'));
+
+      document.querySelectorAll('[data-gp-server]').forEach(b => b.addEventListener('click', () => {
+        state.selectedServer = b.getAttribute('data-gp-server'); render();
+      }));
+      document.getElementById('toggleServerBtn').addEventListener('click', () => {
+        game.disabledServers = Array.isArray(game.disabledServers) ? game.disabledServers : [];
+        const idx = game.disabledServers.indexOf(state.selectedServer);
+        if (idx >= 0) {
+          game.disabledServers.splice(idx, 1);
+          showToast(state.selectedServer + ' Server ကို ပြန်ဖွင့်ပြီးပါပြီ');
+        } else {
+          game.disabledServers.push(state.selectedServer);
+          showToast(state.selectedServer + ' Server ကို ခနပိတ်ထားပါပြီ');
+        }
+        persist(); render();
+      });
+
+      document.getElementById('addGroupBtn').addEventListener('click', () => {
+        openModal('အစုအသစ် (New Group) ထည့်ရန်', `
+          <div class="space-y-2.5 text-xs">
+            <input id="ngrpName" type="text" placeholder="အစုနာမည် (ဥပမာ Event Packs / VIP)" class="w-full px-3 py-2 border rounded-xl" />
+            <button type="button" id="saveNewGrpBtn" class="w-full py-2.5 rounded-xl bg-[#141b2d] text-white font-bold">အစုထည့်မည်</button>
+          </div>
+        `);
+        document.getElementById('saveNewGrpBtn').addEventListener('click', () => {
+          const gn = document.getElementById('ngrpName').value.trim();
+          if (!gn) return;
+          const list = getGameGroups(game);
+          if (!list.includes(gn)) list.push(gn);
+          game.groups = list;
+          persist(); closeModal(); showToast(`"${gn}" အစုထည့်ပြီးပါပြီ`); render();
+        });
+      });
+
+      document.querySelectorAll('[data-rename-grp]').forEach(b => b.addEventListener('click', () => {
+        const oldName = b.getAttribute('data-rename-grp');
+        openModal('အစုနာမည် ပြောင်းရန်', `
+          <div class="space-y-2.5 text-xs">
+            <input id="rnGrpInp" type="text" value="${escapeHtml(oldName)}" class="w-full px-3 py-2 border rounded-xl" />
+            <button type="button" id="saveRnGrpBtn" class="w-full py-2.5 rounded-xl bg-[#141b2d] text-white font-bold">နာမည်ပြောင်းမည်</button>
+          </div>
+        `);
+        document.getElementById('saveRnGrpBtn').addEventListener('click', () => {
+          const newName = document.getElementById('rnGrpInp').value.trim();
+          if (!newName) return;
+          const list = getGameGroups(game).map(g => g === oldName ? newName : g);
+          game.groups = Array.from(new Set(list));
+          game.packages.forEach(p => { if (getPkgGroup(p) === oldName) p.group = newName; });
+          persist(); closeModal(); showToast(`"${newName}" သို့ နာမည်ပြောင်းပြီးပါပြီ`); render();
+        });
+      }));
+
+      document.querySelectorAll('[data-add-in-grp]').forEach(b => b.addEventListener('click', () => {
+        openAddPkgModal(game, b.getAttribute('data-add-in-grp'));
+      }));
+
+      document.getElementById('addServerBtn').addEventListener('click', () => {
+        openModal(`${game.name} — Server အသစ်ထည့်ရန်`, `
+          <div class="space-y-2.5 text-xs">
+            <input id="nsName" type="text" placeholder="Server Name (ဥပမာ Brazil / Thailand)" class="w-full px-3 py-2 border rounded-xl" />
+            <button type="button" id="saveNewSvBtn" class="w-full py-2.5 rounded-xl bg-[#141b2d] text-white font-bold">Server ထည့်မည်</button>
+          </div>
+        `);
+        document.getElementById('saveNewSvBtn').addEventListener('click', () => {
+          const sv = document.getElementById('nsName').value.trim();
+          if (!sv) return;
+          const list = getGameServers(game);
+          if (!list.includes(sv)) list.push(sv);
+          game.servers = list; state.selectedServer = sv;
+          persist(); closeModal(); showToast(sv + ' Server ထည့်ပြီးပါပြီ'); render();
+        });
+      });
+
+      document.querySelectorAll('[data-pkg-img]').forEach(b => b.addEventListener('click', () => {
+        const p = game.packages.find(x => x.id === b.getAttribute('data-pkg-img'));
+        if (p) openPkgImageModal(game, p);
+      }));
+
+      document.getElementById('addPkgBtn').addEventListener('click', () => openAddPkgModal(game, getGameGroups(game)[0]));
+
+      document.querySelectorAll('[data-toggle-pkg]').forEach(b => b.addEventListener('click', () => {
+        const p = game.packages.find(x => x.id === b.getAttribute('data-toggle-pkg'));
+        if (p) { p.active = p.active === false ? true : false; persist(); showToast('Status ပြောင်းပြီးပါပြီ'); render(); }
+      }));
+
+      document.querySelectorAll('[data-del-pkg]').forEach(b => b.addEventListener('click', () => {
+        const pid = b.getAttribute('data-del-pkg');
+        const p = game.packages.find(x => x.id === pid);
+        if (!p) return;
+        openModal('Package ဖျက်ရန်', `
+          <div class="space-y-3 text-xs text-center">
+            <div class="font-bold text-slate-800">"${escapeHtml(p.name)}" ကို Price List မှ ဖျက်မလား?</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="cancelDelPkg" class="py-2 rounded-xl border border-slate-300 font-bold">မဖျက်ပါ</button>
+              <button type="button" id="confirmDelPkg" class="py-2 rounded-xl bg-rose-600 text-white font-bold">ဖျက်မည်</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('cancelDelPkg').addEventListener('click', closeModal);
+        document.getElementById('confirmDelPkg').addEventListener('click', () => {
+          game.packages = game.packages.filter(x => x.id !== pid);
+          persist(); closeModal(); showToast(p.name + ' ကို ဖျက်ပြီးပါပြီ'); render();
+        });
+      }));
+
+      document.querySelectorAll('[data-edit-pkg]').forEach(b => b.addEventListener('click', () => {
+        const p = game.packages.find(x => x.id === b.getAttribute('data-edit-pkg'));
+        if (!p) return;
+        const curPrice = getPkgPrice(p, state.selectedServer);
+        const groups = getGameGroups(game);
+        const curGrp = getPkgGroup(p);
+        openModal(`${escapeHtml(p.name)} (${escapeHtml(state.selectedServer)})`, `
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <label class="block font-bold mb-1">အစု (Group)</label>
+              <select id="epGroup" class="w-full px-3 py-2 border rounded-xl bg-white">
+                ${groups.map(gr => `<option value="${escapeHtml(gr)}" ${gr === curGrp ? 'selected' : ''}>${escapeHtml(gr)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Package Name</label>
+              <input id="epName" type="text" value="${escapeHtml(p.name)}" class="w-full px-3 py-2 border rounded-xl" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">${escapeHtml(state.selectedServer)} Price (MMK)</label>
+              <input id="epPrice" type="number" value="${curPrice}" class="w-full px-3 py-2 border rounded-xl" />
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="epAllSv" type="checkbox" class="w-4 h-4 accent-[#141b2d]" />
+              <span class="font-semibold text-slate-700">Server အားလုံးကိုပါ ဤဈေးအတိုင်း ပြောင်းမည်</span>
+            </label>
+            <button type="button" id="saveEditPkgBtn" class="w-full py-2.5 rounded-xl bg-[#141b2d] text-white font-bold">Update &amp; Sync to User</button>
+          </div>
+        `);
+        document.getElementById('saveEditPkgBtn').addEventListener('click', () => {
+          const nm = document.getElementById('epName').value.trim();
+          const v = Number(document.getElementById('epPrice').value);
+          const grp = document.getElementById('epGroup').value;
+          const allSv = document.getElementById('epAllSv').checked;
+          if (!nm || !v || v < 100) { showToast('မှန်ကန်သော အချက်အလက်ထည့်ပါ'); return; }
+          p.name = nm; p.group = grp;
+          if (allSv) { p.price = v; p.serverPrices = {}; }
+          else { p.serverPrices = p.serverPrices || {}; p.serverPrices[state.selectedServer] = v; }
+          persist(); closeModal(); showToast(`${state.selectedServer} ဈေးနှုန်းပြောင်းပြီး (User ဘက်သို့ Sync ပြီး)`); render();
+        });
+      }));
+    }
+
+    // ---------- 5. USERS ----------
+    function renderUsers() {
+      const q = state.userQuery.trim().toLowerCase();
+      const list = state.users.filter(u => !q || u.name.toLowerCase().includes(q) || u.phone.includes(q));
+      return `
+        <div class="bg-white rounded-2xl overflow-hidden shadow-lg fade-in">
+          <div class="bg-[#141b2d] px-4 py-3 flex items-center justify-between text-white">
+            <span class="text-sm font-bold">User များ စီမံခန့်ခွဲမှု</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">${list.length} ဦး</span>
+          </div>
+          <div class="p-3.5 space-y-3">
+            <input id="admUserSearch" type="text" value="${escapeHtml(state.userQuery)}" placeholder="အမည် သို့ ဖုန်းနံပါတ် ရှာရန်..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
+            <div class="space-y-2.5">
+              ${list.map(u => `
+                <div class="p-3 rounded-xl border border-slate-200 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="text-xs font-extrabold text-slate-900">${escapeHtml(u.name)} ${u.reseller ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px]">Reseller</span>' : ''}</div>
+                      <div class="text-[11px] text-slate-500">${escapeHtml(u.phone)} • 🎫 ${u.tickets} tickets</div>
+                    </div>
+                    <div class="text-xs font-extrabold text-blue-700">${formatMMK(u.balance)}</div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" data-u-wallet="${u.id}" class="py-1.5 rounded-lg bg-[#141b2d] text-white text-[11px] font-bold">± ငွေပြင်</button>
+                    <button type="button" data-u-ticket="${u.id}" class="py-1.5 rounded-lg bg-sky-100 text-sky-900 text-[11px] font-bold">+1 Ticket</button>
+                    <button type="button" data-u-reseller="${u.id}" class="py-1.5 rounded-lg bg-slate-100 text-slate-800 text-[11px] font-bold">${u.reseller ? 'Remove VIP' : 'Make Reseller'}</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindUsers() {
+      const sEl = document.getElementById('admUserSearch');
+      sEl.addEventListener('input', e => {
+        state.userQuery = e.target.value; render();
+        const next = document.getElementById('admUserSearch');
+        if (next) { next.focus(); next.setSelectionRange(state.userQuery.length, state.userQuery.length); }
+      });
+
+      document.querySelectorAll('[data-u-ticket]').forEach(b => b.addEventListener('click', () => {
+        const u = state.users.find(x => x.id === b.getAttribute('data-u-ticket'));
+        if (u) { u.tickets += 1; syncUserToStorefront(u.phone, 0, 1); persist(); showToast(u.name + ' အတွက် +1 Ticket ထည့်ပြီးပါပြီ'); render(); }
+      }));
+
+      document.querySelectorAll('[data-u-reseller]').forEach(b => b.addEventListener('click', () => {
+        const u = state.users.find(x => x.id === b.getAttribute('data-u-reseller'));
+        if (u) { u.reseller = !u.reseller; persist(); render(); }
+      }));
+
+      document.querySelectorAll('[data-u-wallet]').forEach(b => b.addEventListener('click', () => {
+        const u = state.users.find(x => x.id === b.getAttribute('data-u-wallet'));
+        if (!u) return;
+        openModal(`${u.name} — Wallet ပြင်ဆင်ရန်`, `
+          <div class="space-y-2.5 text-xs">
+            <div>လက်ရှိလက်ကျန်ငွေ: <strong class="text-blue-700">${formatMMK(u.balance)}</strong></div>
+            <input id="uwAmt" type="number" placeholder="ပမာဏ (MMK)" class="w-full px-3 py-2 border rounded-xl" />
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="uwAddBtn" class="py-2 rounded-xl bg-emerald-600 text-white font-bold">+ ငွေထည့်မည်</button>
+              <button type="button" id="uwSubBtn" class="py-2 rounded-xl bg-rose-600 text-white font-bold">- ငွေနုတ်မည်</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('uwAddBtn').addEventListener('click', () => {
+          const a = Number(document.getElementById('uwAmt').value);
+          if (!a || a <= 0) return;
+          u.balance += a; syncUserToStorefront(u.phone, a, 0); persist(); closeModal(); showToast(formatMMK(a) + ' ထည့်ပြီးပါပြီ'); render();
+        });
+        document.getElementById('uwSubBtn').addEventListener('click', () => {
+          const a = Number(document.getElementById('uwAmt').value);
+          if (!a || a <= 0) return;
+          u.balance = Math.max(0, u.balance - a); syncUserToStorefront(u.phone, -a, 0); persist(); closeModal(); showToast(formatMMK(a) + ' နုတ်ပြီးပါပြီ'); render();
+        });
+      }));
+    }
+
+    // ---------- GLOBAL LISTENERS ----------
+    document.getElementById('adminStatusToggle').addEventListener('click', () => {
+      state.adminOnline = !state.adminOnline;
+      persist();
+      showToast(state.adminOnline ? 'Admin Online ဖြစ်ပါပြီ' : 'Admin Offline ပြောင်းပြီးပါပြီ');
+      render();
+    });
+
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      openModal('Store Logo & Settings', `
+        <div class="space-y-3 text-xs">
+          <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border">
+            <div class="w-12 h-12 rounded-xl bg-blue-700 flex items-center justify-center overflow-hidden shrink-0">
+              ${state.storeLogo ? `<img src="${state.storeLogo}" class="w-full h-full object-cover" />` : '<i data-lucide="gamepad-2" class="w-6 h-6 text-white"></i>'}
+            </div>
+            <label class="px-3 py-1.5 rounded-lg bg-[#141b2d] text-white font-bold cursor-pointer">
+              <input id="stLogoFile" type="file" accept="image/*" class="hidden" />
+              Store Logo ပုံပြောင်းမည်
+            </label>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Store Name</label>
+            <input id="stName" type="text" value="${escapeHtml(state.storeName)}" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Support Hours</label>
+            <input id="stHours" type="text" value="${escapeHtml(state.supportHours)}" class="w-full px-3 py-2 border rounded-xl" />
+          </div>
+          <button type="button" id="saveSettingsBtn" class="w-full py-2.5 rounded-xl bg-[#141b2d] text-white font-bold">Save &amp; Sync to User</button>
+        </div>
+      `);
+      document.getElementById('stLogoFile').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        compressImageFile(f, 240, dataUrl => {
+          state.storeLogo = dataUrl;
+          persist();
+          closeModal();
+          showToast('Store Logo ပြောင်းလဲပြီး (User ဘက်တွင်ပါ ပြောင်းပါမည်)');
+          render();
+        });
+      });
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        state.storeName = document.getElementById('stName').value.trim() || state.storeName;
+        state.supportHours = document.getElementById('stHours').value.trim() || state.supportHours;
+        persist();
+        closeModal();
+        showToast('Settings သိမ်းဆည်းပြီးပါပြီ');
+        render();
+      });
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => navigate(b.getAttribute('data-nav'))));
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target.id === 'modalOverlay') closeModal(); });
+
+    render();
+  </script>
+</body>
+</html>
