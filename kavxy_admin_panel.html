@@ -1030,7 +1030,7 @@
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
                               <button type="button" data-edit-pkg="${p.id}" class="px-2 py-1.5 rounded-lg bg-[#141b2d] text-white text-[10px] font-bold">ပြင်</button>
-                              <button type="button" data-toggle-pkg="${p.id}" class="px-2 py-1.5 rounded-lg text-[10px] font-bold ${p.active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${p.active !== false ? 'On' : 'Off'}</button>
+                              <button type="button" data-toggle-pkg="${p.id}" class="px-2 py-1.5 rounded-lg text-[10px] font-bold ${p.active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${p.active !== false ? 'ရှိ (On)' : 'ကုန်နေသည်'}</button>
                               <button type="button" data-del-pkg="${p.id}" title="ဖျက်မည်" class="px-2 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-bold">🗑</button>
                             </div>
                           </div>
@@ -1224,7 +1224,7 @@
 
       document.querySelectorAll('[data-toggle-pkg]').forEach(b => b.addEventListener('click', () => {
         const p = game.packages.find(x => x.id === b.getAttribute('data-toggle-pkg'));
-        if (p) { p.active = p.active === false ? true : false; persist(); showToast('Status ပြောင်းပြီးပါပြီ'); render(); }
+        if (p) { p.active = p.active === false ? true : false; persist(); showToast(p.active ? p.name + ' ကို ပြန်ဖွင့်ပြီးပါပြီ' : p.name + ' ကို ကုန်နေသည် ဟု ပြောင်းပြီးပါပြီ'); render(); }
       }));
 
       document.querySelectorAll('[data-del-pkg]').forEach(b => b.addEventListener('click', () => {

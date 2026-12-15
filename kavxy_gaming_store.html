@@ -779,8 +779,8 @@
                     ${items.map(pkg => {
                       const pPrice = getStorePkgPrice(pkg, state.selectedServer);
                       return `
-                        <button type="button" data-pkg-id="${pkg.id}" class="bg-white rounded-2xl p-2.5 pt-6 text-center shadow-md relative hover:ring-2 hover:ring-sky-400 transition flex flex-col items-center justify-between min-h-[126px]">
-                          <span class="absolute top-0 right-0 px-2 py-0.5 rounded-bl-xl rounded-tr-2xl bg-emerald-600 text-white text-[9px] font-bold">မစောင့်ရပါ</span>
+                        <button type="button" data-pkg-id="${pkg.id}" class="bg-white rounded-2xl p-2.5 pt-6 text-center shadow-md relative ${pkg.active === false ? 'opacity-70' : 'hover:ring-2 hover:ring-sky-400'} transition flex flex-col items-center justify-between min-h-[126px]">
+                          <span class="absolute top-0 right-0 px-2 py-0.5 rounded-bl-xl rounded-tr-2xl ${pkg.active === false ? 'bg-rose-600' : 'bg-emerald-600'} text-white text-[9px] font-bold">${pkg.active === false ? 'ကုန်နေသည်' : 'မစောင့်ရပါ'}</span>
                           <div class="w-11 h-11 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-xl mb-1.5 overflow-hidden">
                             ${pkg.image ? `<img src="${pkg.image}" alt="${escapeHtml(pkg.name)}" class="w-full h-full object-cover" />` : '💎'}
                           </div>
@@ -804,12 +804,17 @@
       document.querySelectorAll('[data-server]').forEach(b => b.addEventListener('click', () => { state.selectedServer = b.getAttribute('data-server'); render(); }));
       document.querySelectorAll('[data-open-tool]').forEach(b => b.addEventListener('click', () => openToolModal(b.getAttribute('data-open-tool'))));
       document.querySelectorAll('[data-pkg-id]').forEach(b => b.addEventListener('click', () => {
+        const pkg = game.packages.find(p => p.id === b.getAttribute('data-pkg-id'));
+        if (!pkg) return;
+        if (pkg.active === false) {
+          showToast(pkg.name + ' သည် လက်ရှိ ကုန်နေပါသည်');
+          return;
+        }
         if (!state.user.loggedIn) {
           openAuthRequiredModal();
           return;
         }
-        const pkg = game.packages.find(p => p.id === b.getAttribute('data-pkg-id'));
-        if (pkg) openPurchaseModal(game, pkg);
+        openPurchaseModal(game, pkg);
       }));
     }
 
@@ -1942,7 +1947,7 @@
             if (Array.isArray(ag.servers) && ag.servers.length) g.servers = ag.servers;
             g.disabledServers = Array.isArray(ag.disabledServers) ? ag.disabledServers : [];
             if (Array.isArray(ag.packages)) {
-              g.packages = ag.packages.filter(p => p.active !== false);
+              g.packages = ag.packages;
             }
             syncedList.push(g);
           });
