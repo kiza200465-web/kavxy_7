@@ -415,6 +415,7 @@
     const STORAGE_KEY = 'kavxy_uk_blue_v2';
     let state = {
       user: { loggedIn: false, name: '', phone: '', balance: 0 },
+      accounts: [],
       currentView: 'profile',
       selectedGameId: 'mlbb',
       selectedServer: 'Global',
@@ -448,6 +449,7 @@
         const p = JSON.parse(saved);
         if (p && typeof p === 'object') {
           state.user = p.user || state.user;
+          state.accounts = Array.isArray(p.accounts) ? p.accounts : [];
           if (state.user && state.user.loggedIn) state.currentView = 'home';
           state.orders = Array.isArray(p.orders) ? p.orders : [];
           state.topups = Array.isArray(p.topups) ? p.topups : [];
@@ -461,6 +463,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           user: state.user,
+          accounts: state.accounts,
           orders: state.orders,
           topups: state.topups,
           spinTickets: state.spinTickets,
@@ -497,6 +500,11 @@
     function getStorePkgPrice(pkg, server) {
       if (pkg.serverPrices && typeof pkg.serverPrices[server] === 'number') return pkg.serverPrices[server];
       return Number(pkg.price || 0);
+    }
+    function isStorePkgInServer(pkg, sv) {
+      if (Array.isArray(pkg.servers)) return pkg.servers.includes(sv);
+      if (Array.isArray(pkg.hiddenServers) && pkg.hiddenServers.includes(sv)) return false;
+      return true;
     }
 
     function formatMMK(n) {
@@ -756,10 +764,14 @@
 
           <!-- Grouped 3-Column White Package Grids -->
           ${(() => {
-            const grpNames = Array.from(new Set(game.packages.map(getStorePkgGroup)));
+            const svPackages = game.packages.filter(p => isStorePkgInServer(p, state.selectedServer));
+            if (!svPackages.length) {
+              return `<div class="bg-white rounded-2xl p-6 text-center text-xs font-bold text-slate-500 shadow-md">ဤ Server (${escapeHtml(state.selectedServer)}) အတွက် Package များ မရှိသေးပါ</div>`;
+            }
+            const grpNames = Array.from(new Set(svPackages.map(getStorePkgGroup)));
             const showHeaders = grpNames.length > 1 || (grpNames[0] && grpNames[0] !== 'Normal Packages');
             return grpNames.map(gn => {
-              const items = game.packages.filter(p => getStorePkgGroup(p) === gn);
+              const items = svPackages.filter(p => getStorePkgGroup(p) === gn);
               return `
                 <div class="space-y-2">
                   ${showHeaders ? `<div class="inline-block px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-xs font-extrabold">${escapeHtml(gn)}</div>` : ''}
@@ -792,9 +804,39 @@
       document.querySelectorAll('[data-server]').forEach(b => b.addEventListener('click', () => { state.selectedServer = b.getAttribute('data-server'); render(); }));
       document.querySelectorAll('[data-open-tool]').forEach(b => b.addEventListener('click', () => openToolModal(b.getAttribute('data-open-tool'))));
       document.querySelectorAll('[data-pkg-id]').forEach(b => b.addEventListener('click', () => {
+        if (!state.user.loggedIn) {
+          openAuthRequiredModal();
+          return;
+        }
         const pkg = game.packages.find(p => p.id === b.getAttribute('data-pkg-id'));
         if (pkg) openPurchaseModal(game, pkg);
       }));
+    }
+
+    function openAuthRequiredModal() {
+      openModal('အကောင့်ဖွင့် / Login ဝင်ရန်', `
+        <div class="space-y-3 text-xs text-center">
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-semibold leading-relaxed">
+            Price List မှ ဝယ်ယူရန် အကောင့်မဖွင့်ရသေးပါက အကောင့်သစ်ဖွင့်ပါ (သို့မဟုတ်) Login ဝင်ပါ။
+          </div>
+          <button type="button" id="authReqRegBtn" class="w-full py-2.5 rounded-xl bg-[#141b2d] text-white font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="user-plus" class="w-4 h-4"></i> အကောင့်ဖွင့်ရန် (Register)
+          </button>
+          <button type="button" id="authReqLoginBtn" class="w-full py-2.5 rounded-xl border border-slate-300 text-slate-800 font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="log-in" class="w-4 h-4"></i> Login ဝင်ရန်
+          </button>
+        </div>
+      `);
+      document.getElementById('authReqRegBtn').addEventListener('click', () => {
+        closeModal();
+        state.authSubView = 'register';
+        navigate('profile');
+      });
+      document.getElementById('authReqLoginBtn').addEventListener('click', () => {
+        closeModal();
+        state.authSubView = 'login';
+        navigate('profile');
+      });
     }
 
     function openPurchaseModal(game, pkg) {
@@ -1550,7 +1592,14 @@
             if (!n || !p || !pw) { showToast('အချက်အလက်အပြည့်အစုံ ထည့်သွင်းပါ'); return; }
             if (pw !== pw2) { showToast('Password နှစ်ခု မတူညီပါ'); return; }
             if (!chk) { showToast('ကျွန်ုပ်က စက်ရုပ်မဟုတ်ပါ ကို အမှန်ခြစ်ပါ'); return; }
-            state.user = { loggedIn: true, name: n, phone: p, password: pw, balance: state.user.balance || 0 };
+            state.accounts = Array.isArray(state.accounts) ? state.accounts : [];
+            if (state.accounts.some(a => a.phone === p)) {
+              showToast('ဤဖုန်းနံပါတ်ဖြင့် အကောင့်ဖွင့်ပြီးသား ဖြစ်ပါသည် (Login ဝင်ပါ)');
+              return;
+            }
+            const newAcc = { name: n, phone: p, password: pw, balance: 0 };
+            state.accounts.push(newAcc);
+            state.user = { loggedIn: true, name: n, phone: p, password: pw, balance: 0 };
             persistState();
             showToast('အကောင့်သစ် ဖွင့်ပြီးပါပြီ');
             navigate('home');
@@ -1562,12 +1611,34 @@
         document.getElementById('doLoginBtn').addEventListener('click', () => {
           const p = document.getElementById('loginPhone').value.trim();
           const pw = document.getElementById('loginPass').value;
-          if (!p) { showToast('ဖုန်းနံပါတ် ထည့်သွင်းပါ'); return; }
-          if (state.user && state.user.phone === p && state.user.password && pw !== state.user.password) {
+          if (!p || !pw) { showToast('ဖုန်းနံပါတ်နှင့် Password ထည့်သွင်းပါ'); return; }
+          state.accounts = Array.isArray(state.accounts) ? state.accounts : [];
+          const acc = state.accounts.find(a => a.phone === p);
+          if (!acc) {
+            openModal('အကောင့်မဖွင့်ရသေးပါ', `
+              <div class="space-y-3 text-xs text-center">
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-semibold leading-relaxed">
+                  "${escapeHtml(p)}" ဖြင့် အကောင့်မဖွင့်ရသေးပါ။ အကောင့်သစ်ဖွင့်ပြီးမှ Login ဝင်နိုင်ပါမည်။
+                </div>
+                <button type="button" id="modalGoRegBtn" class="w-full py-2.5 rounded-xl bg-[#141b2d] text-white font-bold flex items-center justify-center gap-1.5">
+                  <i data-lucide="user-plus" class="w-4 h-4"></i> အကောင့်ဖွင့်ရန် (Register)
+                </button>
+              </div>
+            `);
+            document.getElementById('modalGoRegBtn').addEventListener('click', () => {
+              closeModal();
+              state.authSubView = 'register';
+              render();
+              const regPhoneEl = document.getElementById('regPhone');
+              if (regPhoneEl) regPhoneEl.value = p;
+            });
+            return;
+          }
+          if (acc.password !== pw) {
             showToast('Password မှားယွင်းနေပါသည်');
             return;
           }
-          state.user = { loggedIn: true, name: (state.user && state.user.name) ? state.user.name : 'User', phone: p, password: pw || (state.user && state.user.password) || '', balance: state.user.balance || 0 };
+          state.user = { loggedIn: true, name: acc.name, phone: acc.phone, password: acc.password, balance: acc.balance || 0 };
           persistState();
           showToast('အကောင့်ဝင်ပြီးပါပြီ');
           navigate('home');

@@ -460,6 +460,11 @@
       if (pkg.serverPrices && typeof pkg.serverPrices[server] === 'number') return pkg.serverPrices[server];
       return Number(pkg.price || 0);
     }
+    function isPkgInServer(pkg, sv) {
+      if (Array.isArray(pkg.servers)) return pkg.servers.includes(sv);
+      if (Array.isArray(pkg.hiddenServers) && pkg.hiddenServers.includes(sv)) return false;
+      return true;
+    }
 
     function formatMMK(n) { return Number(n || 0).toLocaleString('en-US') + ' ကျပ်'; }
     function escapeHtml(str) {
@@ -970,11 +975,14 @@
                 const disabledList = Array.isArray(game.disabledServers) ? game.disabledServers : [];
                 const isSvDisabled = disabledList.includes(state.selectedServer);
                 return `
-                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
                     <div class="text-[11px] font-bold text-slate-500">Server: <span class="${isSvDisabled ? 'text-rose-600 line-through' : 'text-blue-700'}">${escapeHtml(state.selectedServer)}</span></div>
-                    <button type="button" id="toggleServerBtn" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border ${isSvDisabled ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
-                      ${isSvDisabled ? '▶ Server ပြန်ဖွင့်မည်' : '⏸ ဤ Server ခနပိတ်မည်'}
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" id="clearServerListBtn" class="px-2 py-1 rounded-lg text-[10px] font-bold border bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200">🧹 List သီးသန့်ခွဲမည်</button>
+                      <button type="button" id="toggleServerBtn" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border ${isSvDisabled ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
+                        ${isSvDisabled ? '▶ Server ပြန်ဖွင့်မည်' : '⏸ ဤ Server ခနပိတ်မည်'}
+                      </button>
+                    </div>
                   </div>
                   <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-1">
                     ${servers.map(sv => {
@@ -990,7 +998,7 @@
             <!-- Grouped Package Lists -->
             <div class="p-3.5 space-y-4">
               ${groups.map(grp => {
-                const grpPkgs = game.packages.filter(p => getPkgGroup(p) === grp);
+                const grpPkgs = game.packages.filter(p => getPkgGroup(p) === grp && isPkgInServer(p, state.selectedServer));
                 return `
                   <div class="rounded-2xl border border-slate-200 overflow-hidden">
                     <div class="bg-blue-50 px-3 py-2 border-b border-blue-100 flex items-center justify-between gap-2">
@@ -1084,6 +1092,10 @@
           </div>
           <input id="npName" type="text" placeholder="Package Name (ဥပမာ 257 💎)" class="w-full px-3 py-2 border rounded-xl" />
           <input id="npPrice" type="number" placeholder="Price (MMK)" class="w-full px-3 py-2 border rounded-xl" />
+          <label class="flex items-center gap-2 cursor-pointer pt-0.5">
+            <input id="npOnlyThisSv" type="checkbox" checked class="w-4 h-4 accent-[#141b2d]" />
+            <span class="font-semibold text-slate-700">ဤ Server (${escapeHtml(state.selectedServer)}) တစ်ခုတည်းအတွက်သာ</span>
+          </label>
           <button type="button" id="saveNewPkgBtn" class="w-full py-2.5 rounded-xl bg-[#141b2d] text-white font-bold">ထည့်သွင်းမည်</button>
         </div>
       `);
@@ -1091,10 +1103,13 @@
         const grp = document.getElementById('npGroup').value;
         const n = document.getElementById('npName').value.trim();
         const pr = Number(document.getElementById('npPrice').value);
+        const onlyThis = document.getElementById('npOnlyThisSv').checked;
         if (!n || !pr) { showToast('အမည်နှင့် ဈေးနှုန်း ထည့်ပါ'); return; }
         const svPrices = {}; svPrices[state.selectedServer] = pr;
-        game.packages.unshift({ id: 'pkg-' + Date.now(), name: n, price: pr, tag: 'Instant', group: grp, active: true, image: '', serverPrices: svPrices });
-        persist(); closeModal(); showToast('Package အသစ်ထည့်ပြီးပါပြီ'); render();
+        const newPkg = { id: 'pkg-' + Date.now(), name: n, price: pr, tag: 'Instant', group: grp, active: true, image: '', serverPrices: svPrices };
+        if (onlyThis) newPkg.servers = [state.selectedServer];
+        game.packages.unshift(newPkg);
+        persist(); closeModal(); showToast(`${onlyThis ? state.selectedServer + ' အတွက် ' : ''}Package အသစ်ထည့်ပြီးပါပြီ`); render();
       });
     }
 
@@ -1116,6 +1131,32 @@
           showToast(state.selectedServer + ' Server ကို ခနပိတ်ထားပါပြီ');
         }
         persist(); render();
+      });
+
+      document.getElementById('clearServerListBtn').addEventListener('click', () => {
+        openModal(`${escapeHtml(state.selectedServer)} — Price List သီးသန့်ခွဲမည်`, `
+          <div class="space-y-3 text-xs text-center">
+            <div class="font-bold text-slate-800">"${escapeHtml(state.selectedServer)}" Server ထဲရှိ လက်ရှိ Price List ကို ရှင်းလင်းပြီး သီးသန့် Price List အသစ်စမလား?</div>
+            <div class="text-[11px] text-slate-500">(အခြား Server များ၏ Price List များ မပျက်စီးပါ)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="cancelClearSv" class="py-2 rounded-xl border border-slate-300 font-bold">မလုပ်ပါ</button>
+              <button type="button" id="confirmClearSv" class="py-2 rounded-xl bg-[#141b2d] text-white font-bold">ရှင်းလင်းမည်</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('cancelClearSv').addEventListener('click', closeModal);
+        document.getElementById('confirmClearSv').addEventListener('click', () => {
+          game.packages = game.packages.filter(p => {
+            if (Array.isArray(p.servers)) {
+              p.servers = p.servers.filter(s => s !== state.selectedServer);
+              return p.servers.length > 0;
+            }
+            p.hiddenServers = Array.isArray(p.hiddenServers) ? p.hiddenServers : [];
+            if (!p.hiddenServers.includes(state.selectedServer)) p.hiddenServers.push(state.selectedServer);
+            return true;
+          });
+          persist(); closeModal(); showToast(`${state.selectedServer} Server Price List ကို သီးသန့်ခွဲပြီးပါပြီ`); render();
+        });
       });
 
       document.getElementById('addGroupBtn').addEventListener('click', () => {
@@ -1190,17 +1231,37 @@
         const pid = b.getAttribute('data-del-pkg');
         const p = game.packages.find(x => x.id === pid);
         if (!p) return;
+        const onlyThis = Array.isArray(p.servers) && p.servers.length === 1 && p.servers[0] === state.selectedServer;
         openModal('Package ဖျက်ရန်', `
-          <div class="space-y-3 text-xs text-center">
-            <div class="font-bold text-slate-800">"${escapeHtml(p.name)}" ကို Price List မှ ဖျက်မလား?</div>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="cancelDelPkg" class="py-2 rounded-xl border border-slate-300 font-bold">မဖျက်ပါ</button>
-              <button type="button" id="confirmDelPkg" class="py-2 rounded-xl bg-rose-600 text-white font-bold">ဖျက်မည်</button>
-            </div>
+          <div class="space-y-2.5 text-xs text-center">
+            <div class="font-bold text-slate-800">"${escapeHtml(p.name)}" ကို ဖျက်မလား?</div>
+            ${onlyThis ? `
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="cancelDelPkg" class="py-2 rounded-xl border border-slate-300 font-bold">မဖျက်ပါ</button>
+                <button type="button" id="confirmDelPkgAll" class="py-2 rounded-xl bg-rose-600 text-white font-bold">ဖျက်မည်</button>
+              </div>
+            ` : `
+              <button type="button" id="confirmDelPkgSv" class="w-full py-2.5 rounded-xl bg-amber-600 text-white font-bold">ဤ Server (${escapeHtml(state.selectedServer)}) မှသာ ဖျက်မည်</button>
+              <button type="button" id="confirmDelPkgAll" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold">Server အားလုံးမှ ဖျက်မည်</button>
+              <button type="button" id="cancelDelPkg" class="w-full py-2 rounded-xl border border-slate-300 font-bold">မဖျက်ပါ</button>
+            `}
           </div>
         `);
         document.getElementById('cancelDelPkg').addEventListener('click', closeModal);
-        document.getElementById('confirmDelPkg').addEventListener('click', () => {
+        const delSvBtn = document.getElementById('confirmDelPkgSv');
+        if (delSvBtn) {
+          delSvBtn.addEventListener('click', () => {
+            if (Array.isArray(p.servers)) {
+              p.servers = p.servers.filter(s => s !== state.selectedServer);
+              if (!p.servers.length) game.packages = game.packages.filter(x => x.id !== pid);
+            } else {
+              p.hiddenServers = Array.isArray(p.hiddenServers) ? p.hiddenServers : [];
+              if (!p.hiddenServers.includes(state.selectedServer)) p.hiddenServers.push(state.selectedServer);
+            }
+            persist(); closeModal(); showToast(`${state.selectedServer} မှ ဖျက်ပြီးပါပြီ`); render();
+          });
+        }
+        document.getElementById('confirmDelPkgAll').addEventListener('click', () => {
           game.packages = game.packages.filter(x => x.id !== pid);
           persist(); closeModal(); showToast(p.name + ' ကို ဖျက်ပြီးပါပြီ'); render();
         });
