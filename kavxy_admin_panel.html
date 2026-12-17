@@ -14,7 +14,7 @@
     body {
       margin: 0;
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #071e59;
+      background-color: #e9eef5;
       color: #0f172a;
       min-height: 100vh;
       overflow-x: hidden;
@@ -23,10 +23,10 @@
       max-width: 480px;
       margin: 0 auto;
       min-height: 100vh;
-      background-color: #0b2a78;
+      background-color: #f4f6fb;
       position: relative;
-      padding-bottom: 84px;
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+      padding-bottom: 88px;
+      box-shadow: 0 0 36px rgba(15, 23, 42, 0.08);
     }
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -35,9 +35,161 @@
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    /* Clean White / Minimal Card Polish */
+    #mainContent > * > .bg-white,
+    #mainContent .bg-white.rounded-2xl {
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04), 0 0 0 1px rgba(226, 232, 240, 0.9);
+    }
+    /* Soften heavy dark section titles to crisp minimal blue-slate */
+    #mainContent .bg-\[\#141b2d\] {
+      background-color: #1e293b;
+    }
+    #mainContent .text-blue-100,
+    #mainContent .text-blue-200 {
+      color: #475569;
+    }
+    /* Clean floating white pill bottom nav */
+    nav[class*="rounded-full"] {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10) !important;
+    }
+    [data-center-btn="true"] {
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.30);
+    }
+    [data-game-id]:hover {
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12), 0 0 0 1px rgba(96, 165, 250, 0.6);
+    }
+
+    /* Sidebar Dashboard layout on Desktop (>= 1024px) */
+    #desktopSidebar { display: none; }
+    @media (min-width: 1024px) {
+      body { background-color: #f4f6fb; }
+      #desktopSidebar {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 248px;
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        padding: 20px 14px;
+        z-index: 45;
+      }
+      .app-shell {
+        max-width: none !important;
+        margin-left: 248px !important;
+        min-height: 100vh;
+        padding-bottom: 36px !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .app-shell > header {
+        padding-left: 28px !important;
+        padding-right: 28px !important;
+      }
+      #menuBtn { display: none !important; }
+      nav[class*="rounded-full"] { display: none !important; }
+      #mainContent {
+        padding: 24px 28px 36px !important;
+        max-width: 1180px;
+      }
+      #mainContent .grid-cols-3 {
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+      }
+      #modalOverlay > div {
+        max-width: 480px;
+      }
+    }
+
+    /* Celebration Confetti Burst */
+    .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+    .confetti-piece {
+      position: absolute;
+      top: -12px;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      opacity: 0.95;
+      animation: confettiFall 2.8s ease-in forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Drop-down Order Message Notification */
+    #orderPushNotif {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-130%);
+      width: calc(100% - 24px);
+      max-width: 440px;
+      z-index: 9998;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #orderPushNotif.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
   </style>
 </head>
 <body>
+  <!-- Persistent Left Sidebar (Desktop Sidebar Dashboard) -->
+  <aside id="desktopSidebar">
+    <div>
+      <div class="flex items-center gap-2.5 px-2 pb-5 border-b border-slate-100">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-extrabold tracking-wide text-slate-900 truncate">KAVXY ADMIN</div>
+          <div class="text-[10px] font-semibold text-slate-500">Sidebar Dashboard</div>
+        </div>
+      </div>
+
+      <div class="space-y-1.5 mt-4">
+        <button type="button" data-side-nav="dashboard" class="side-nav-btn w-full rounded-xl py-2.5 px-3.5 flex items-center gap-3 text-xs font-bold transition text-slate-600 hover:bg-slate-50">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+        </button>
+        <button type="button" data-side-nav="orders" class="side-nav-btn w-full rounded-xl py-2.5 px-3.5 flex items-center gap-3 text-xs font-bold transition text-slate-600 hover:bg-slate-50">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i> Orders စီမံရန်
+        </button>
+        <button type="button" data-side-nav="topups" class="side-nav-btn w-full rounded-xl py-2.5 px-3.5 flex items-center gap-3 text-xs font-bold transition text-slate-600 hover:bg-slate-50">
+          <i data-lucide="wallet" class="w-4 h-4"></i> Top-Ups စစ်ဆေးရန်
+        </button>
+        <button type="button" data-side-nav="games" class="side-nav-btn w-full rounded-xl py-2.5 px-3.5 flex items-center gap-3 text-xs font-bold transition text-slate-600 hover:bg-slate-50">
+          <i data-lucide="gamepad-2" class="w-4 h-4"></i> Games &amp; Prices
+        </button>
+        <button type="button" data-side-nav="spin_settings" class="side-nav-btn w-full rounded-xl py-2.5 px-3.5 flex items-center gap-3 text-xs font-bold transition text-slate-600 hover:bg-slate-50">
+          <i data-lucide="disc-3" class="w-4 h-4"></i> Lucky Spin သတ်မှတ်ရန်
+        </button>
+        <button type="button" data-side-nav="coupons" class="side-nav-btn w-full rounded-xl py-2.5 px-3.5 flex items-center gap-3 text-xs font-bold transition text-slate-600 hover:bg-slate-50">
+          <i data-lucide="badge-percent" class="w-4 h-4"></i> လျှော့ဈေးကတ် (%)
+        </button>
+        <button type="button" data-side-nav="users" class="side-nav-btn w-full rounded-xl py-2.5 px-3.5 flex items-center gap-3 text-xs font-bold transition text-slate-600 hover:bg-slate-50">
+          <i data-lucide="users" class="w-4 h-4"></i> Users စီမံရန်
+        </button>
+        <button type="button" id="sideSettingsBtn" class="w-full rounded-xl py-2.5 px-3.5 flex items-center gap-3 text-xs font-bold transition text-slate-600 hover:bg-slate-50">
+          <i data-lucide="settings" class="w-4 h-4"></i> Store Settings
+        </button>
+      </div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-100 text-[11px] font-semibold text-emerald-600 text-center">
+      <div>● User Storefront Sync Active</div>
+    </div>
+  </aside>
+
   <div class="app-shell">
     <!-- White Top Header -->
     <header class="sticky top-0 z-40 bg-white border-b border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
@@ -65,73 +217,85 @@
     </header>
 
     <!-- Main Dynamic View -->
-    <main id="mainContent" class="px-3.5 pt-3.5 pb-4 space-y-3.5"></main>
+    <main id="mainContent" class="px-3.5 pt-3.5 pb-20 space-y-3.5"></main>
 
-    <!-- Sticky 5-Tab Bottom Navigation Bar -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-[#0b2a78] border-t border-blue-400/25 px-2.5 py-2 grid grid-cols-5 gap-1.5">
-      <button type="button" data-nav="dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-white/75 text-white transition">
-        <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5"></i>
-        <span class="text-[10px] font-semibold">Home</span>
+    <!-- Floating Frosted-Pill 5-Tab Bottom Navigation Bar -->
+    <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-20px)] max-w-[460px] z-40 bg-[#f1f5f9]/95 backdrop-blur-md rounded-full p-1.5 shadow-[0_10px_28px_rgba(6,18,56,0.38)] border border-white/80 grid grid-cols-7 items-center gap-0.5">
+      <button type="button" data-nav="coupons" aria-label="Coupons" title="လျှော့ဈေးကတ် (%)" class="nav-btn flex items-center justify-center h-10 rounded-full text-slate-700 transition">
+        <i data-lucide="badge-percent" class="w-[18px] h-[18px]"></i>
       </button>
-      <button type="button" data-nav="orders" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-white/60 text-white/90 transition">
-        <i data-lucide="shopping-bag" class="w-4 h-4 mb-0.5"></i>
-        <span class="text-[10px] font-semibold">Orders</span>
+      <button type="button" data-nav="dashboard" aria-label="Home" class="nav-btn flex items-center justify-center h-10 rounded-full text-slate-900 transition">
+        <i data-lucide="home" class="w-[18px] h-[18px]"></i>
       </button>
-      <button type="button" data-nav="topups" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-white/60 text-white/90 transition">
-        <i data-lucide="wallet" class="w-4 h-4 mb-0.5"></i>
-        <span class="text-[10px] font-semibold">Top-Ups</span>
+      <button type="button" data-nav="games" aria-label="Games" class="nav-btn flex items-center justify-center h-10 rounded-full text-slate-700 transition">
+        <i data-lucide="gem" class="w-[18px] h-[18px]"></i>
       </button>
-      <button type="button" data-nav="games" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-white/60 text-white/90 transition">
-        <i data-lucide="gamepad-2" class="w-4 h-4 mb-0.5"></i>
-        <span class="text-[10px] font-semibold">Games</span>
+      <button type="button" data-nav="topups" data-center-btn="true" aria-label="Top-Ups" class="nav-btn flex items-center justify-center w-10 h-10 mx-auto rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-md transition">
+        <i data-lucide="plus" class="w-5 h-5"></i>
       </button>
-      <button type="button" data-nav="users" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-white/60 text-white/90 transition">
-        <i data-lucide="users" class="w-4 h-4 mb-0.5"></i>
-        <span class="text-[10px] font-semibold">Users</span>
+      <button type="button" data-nav="orders" aria-label="Orders" class="nav-btn flex items-center justify-center h-10 rounded-full text-slate-700 transition">
+        <i data-lucide="calendar-check" class="w-[18px] h-[18px]"></i>
+      </button>
+      <button type="button" data-nav="spin_settings" aria-label="Spin Settings" class="nav-btn flex items-center justify-center h-10 rounded-full text-slate-700 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px]">
+          <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/>
+          <path d="M12 3v7"/><path d="M12 14v7"/><path d="M3 12h7"/><path d="M14 12h7"/>
+          <path d="M5.64 5.64l4.95 4.95"/><path d="M13.41 13.41l4.95 4.95"/>
+          <path d="M18.36 5.64l-4.95 4.95"/><path d="M10.59 13.41l-4.95 4.95"/>
+        </svg>
+      </button>
+      <button type="button" data-nav="users" aria-label="Users" class="nav-btn flex items-center justify-center h-10 rounded-full text-slate-700 transition">
+        <i data-lucide="users" class="w-[18px] h-[18px]"></i>
       </button>
     </nav>
   </div>
 
   <!-- Left Slide-out Menu Drawer -->
   <div id="drawerOverlay" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden">
-    <div class="w-72 max-w-[82vw] h-full bg-[#0b2a78] border-r border-blue-400/25 p-4 flex flex-col justify-between shadow-2xl">
+    <div class="w-72 max-w-[82vw] h-full bg-white border-r border-slate-200 p-4 flex flex-col justify-between shadow-2xl">
       <div>
-        <div class="flex items-center justify-between pb-4">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
           <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-[#141b2d] flex items-center justify-center shadow">
-              <i data-lucide="shield-check" class="w-5 h-5 text-sky-400"></i>
+            <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-sm">
+              <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
             </div>
-            <span class="font-bold text-white text-sm">KAVXY ADMIN</span>
+            <span class="font-extrabold text-slate-900 text-sm">KAVXY ADMIN</span>
           </div>
-          <button id="closeDrawerBtn" type="button" class="p-1.5 rounded-lg text-white/80 hover:bg-white/10">
+          <button id="closeDrawerBtn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
 
-        <div class="space-y-2.5 mt-1">
-          <button type="button" data-drawer-nav="dashboard" class="w-full bg-white hover:bg-blue-50 text-blue-950 rounded-xl py-2.5 px-4 flex items-center justify-center gap-2 text-xs font-bold shadow-sm">
-            <i data-lucide="layout-dashboard" class="w-4 h-4 text-blue-700"></i> Dashboard
+        <div class="space-y-2 mt-4">
+          <button type="button" data-drawer-nav="dashboard" class="w-full bg-slate-50 hover:bg-blue-50 border border-slate-200/80 text-slate-800 rounded-xl py-2.5 px-4 flex items-center gap-3 text-xs font-bold transition">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-blue-600"></i> Dashboard
           </button>
-          <button type="button" data-drawer-nav="orders" class="w-full bg-white hover:bg-blue-50 text-blue-950 rounded-xl py-2.5 px-4 flex items-center justify-center gap-2 text-xs font-bold shadow-sm">
-            <i data-lucide="shopping-bag" class="w-4 h-4 text-blue-700"></i> Orders စီမံရန်
+          <button type="button" data-drawer-nav="orders" class="w-full bg-slate-50 hover:bg-blue-50 border border-slate-200/80 text-slate-800 rounded-xl py-2.5 px-4 flex items-center gap-3 text-xs font-bold transition">
+            <i data-lucide="shopping-bag" class="w-4 h-4 text-blue-600"></i> Orders စီမံရန်
           </button>
-          <button type="button" data-drawer-nav="topups" class="w-full bg-white hover:bg-blue-50 text-blue-950 rounded-xl py-2.5 px-4 flex items-center justify-center gap-2 text-xs font-bold shadow-sm">
-            <i data-lucide="wallet" class="w-4 h-4 text-blue-700"></i> Top-Ups စစ်ဆေးရန်
+          <button type="button" data-drawer-nav="topups" class="w-full bg-slate-50 hover:bg-blue-50 border border-slate-200/80 text-slate-800 rounded-xl py-2.5 px-4 flex items-center gap-3 text-xs font-bold transition">
+            <i data-lucide="wallet" class="w-4 h-4 text-blue-600"></i> Top-Ups စစ်ဆေးရန်
           </button>
-          <button type="button" data-drawer-nav="games" class="w-full bg-white hover:bg-blue-50 text-blue-950 rounded-xl py-2.5 px-4 flex items-center justify-center gap-2 text-xs font-bold shadow-sm">
-            <i data-lucide="gamepad-2" class="w-4 h-4 text-blue-700"></i> Games &amp; ဈေးနှုန်းပြင်ရန်
+          <button type="button" data-drawer-nav="games" class="w-full bg-slate-50 hover:bg-blue-50 border border-slate-200/80 text-slate-800 rounded-xl py-2.5 px-4 flex items-center gap-3 text-xs font-bold transition">
+            <i data-lucide="gamepad-2" class="w-4 h-4 text-blue-600"></i> Games &amp; ဈေးနှုန်းပြင်ရန်
           </button>
-          <button type="button" data-drawer-nav="users" class="w-full bg-white hover:bg-blue-50 text-blue-950 rounded-xl py-2.5 px-4 flex items-center justify-center gap-2 text-xs font-bold shadow-sm">
-            <i data-lucide="users" class="w-4 h-4 text-blue-700"></i> Users စီမံရန်
+          <button type="button" data-drawer-nav="spin_settings" class="w-full bg-slate-50 hover:bg-blue-50 border border-slate-200/80 text-slate-800 rounded-xl py-2.5 px-4 flex items-center gap-3 text-xs font-bold transition">
+            <i data-lucide="disc-3" class="w-4 h-4 text-blue-600"></i> Lucky Spin သတ်မှတ်ရန်
           </button>
-          <button type="button" id="drawerSettingsBtn" class="w-full bg-white hover:bg-blue-50 text-blue-950 rounded-xl py-2.5 px-4 flex items-center justify-center gap-2 text-xs font-bold shadow-sm">
-            <i data-lucide="settings" class="w-4 h-4 text-blue-700"></i> Store Settings
+          <button type="button" data-drawer-nav="coupons" class="w-full bg-slate-50 hover:bg-blue-50 border border-slate-200/80 text-slate-800 rounded-xl py-2.5 px-4 flex items-center gap-3 text-xs font-bold transition">
+            <i data-lucide="badge-percent" class="w-4 h-4 text-blue-600"></i> လျှော့ဈေးကတ် (%)
+          </button>
+          <button type="button" data-drawer-nav="users" class="w-full bg-slate-50 hover:bg-blue-50 border border-slate-200/80 text-slate-800 rounded-xl py-2.5 px-4 flex items-center gap-3 text-xs font-bold transition">
+            <i data-lucide="users" class="w-4 h-4 text-blue-600"></i> Users စီမံရန်
+          </button>
+          <button type="button" id="drawerSettingsBtn" class="w-full bg-slate-50 hover:bg-blue-50 border border-slate-200/80 text-slate-800 rounded-xl py-2.5 px-4 flex items-center gap-3 text-xs font-bold transition">
+            <i data-lucide="settings" class="w-4 h-4 text-blue-600"></i> Store Settings
           </button>
         </div>
       </div>
 
-      <div class="pt-3 border-t border-blue-400/20 text-[11px] text-blue-100/80 text-center">
-        <div>User Storefront Sync Active</div>
+      <div class="pt-3 border-t border-slate-100 text-[11px] font-semibold text-emerald-600 text-center">
+        <div>● User Storefront Sync Active</div>
       </div>
     </div>
   </div>
@@ -158,7 +322,7 @@
   <script>
     const STORE_SYNC_KEY = 'kavxy_uk_blue_v2';
     const SHARED_CATALOG_KEY = 'kavxy_shared_catalog_v1';
-    const ADMIN_KEY = 'kavxy_admin_blue_v1';
+    const ADMIN_KEY = 'kavxy_admin_blue_v2';
 
     const DEFAULT_CATALOG = [
       {
@@ -281,24 +445,39 @@
       supportHours: 'မနက် ၉နာရီ မှ ည ၁၁ ထိ',
       orderFilter: 'all',
       orderQuery: '',
+      selectedOrderId: null,
+      orderStep: 1,
+      orderChecks: {},
       topupFilter: 'all',
+      selectedTopUpId: null,
+      topupStep: 1,
+      topupVerifyAmount: '',
+      topupChecks: {},
       userQuery: '',
       selectedGameId: 'mlbb',
       selectedServer: 'Global',
+      selectedUserId: null,
+      selectedSpinSlice: 0,
+      yearlyGoal: 5000000,
+      launchDate: new Date().toISOString().slice(0, 10),
+      coupons: [
+        { id: 'cpn-1', code: 'KAVXY10', percent: 10, label: 'Welcome 10% OFF', active: true }
+      ],
+      spinConfig: {
+        enabled: true,
+        prizes: [
+          { label: '500 ကျပ်', type: 'mmk', value: 500, color: '#0ea5e9', weight: 30 },
+          { label: '1,000 ကျပ်', type: 'mmk', value: 1000, color: '#2563eb', weight: 20 },
+          { label: 'Try Again', type: 'none', value: 0, color: '#1e293b', weight: 30 },
+          { label: '3,000 ကျပ်', type: 'mmk', value: 3000, color: '#0284c7', weight: 10 },
+          { label: '5,000 ကျပ်', type: 'mmk', value: 5000, color: '#1d4ed8', weight: 5 },
+          { label: '500 ကျပ်', type: 'mmk', value: 500, color: '#38bdf8', weight: 5 }
+        ]
+      },
       catalog: JSON.parse(JSON.stringify(DEFAULT_CATALOG)),
-      orders: [
-        { id: 'ORD-849201', title: 'Mobile Legends • Weekly Pass', gameId: '18492014 (2345)', phone: '09769841220', amount: 6700, status: 'စောင့်ဆိုင်း', timestamp: '10:42 PM' },
-        { id: 'ORD-849198', title: 'PUBG Mobile • 325 UC', gameId: '5129481029', phone: '09441234567', amount: 20500, status: 'ထည့်ပြီး', timestamp: '10:15 PM' }
-      ],
-      topups: [
-        { id: 'TOP-301920', user: 'Kaung', phone: '09769841220', bank: 'KBZ Pay', ref: 'Slip_8842.jpg', amount: 20000, status: 'စစ်ဆေးဆဲ', timestamp: '10:40 PM' },
-        { id: 'TOP-301905', user: 'Min Khant', phone: '09441234567', bank: 'WavePay', ref: 'Slip_7710.jpg', amount: 50000, status: 'အတည်ပြုပြီး', timestamp: '09:30 PM' }
-      ],
-      users: [
-        { id: 'U-101', name: 'Kaung', phone: '09769841220', balance: 0, tickets: 1, reseller: false },
-        { id: 'U-102', name: 'Min Khant', phone: '09441234567', balance: 45000, tickets: 3, reseller: true },
-        { id: 'U-103', name: 'Su Myat', phone: '09788112233', balance: 12500, tickets: 0, reseller: false }
-      ]
+      orders: [],
+      topups: [],
+      users: []
     };
 
     try {
@@ -309,6 +488,8 @@
         if (sc && sc.storeName) state.storeName = sc.storeName;
         if (sc && sc.storeLogo) state.storeLogo = sc.storeLogo;
         if (sc && sc.supportHours) state.supportHours = sc.supportHours;
+        if (sc && sc.spinConfig && Array.isArray(sc.spinConfig.prizes) && sc.spinConfig.prizes.length) state.spinConfig = sc.spinConfig;
+        if (sc && Array.isArray(sc.coupons)) state.coupons = sc.coupons;
       }
       const savedAdmin = localStorage.getItem(ADMIN_KEY);
       if (savedAdmin) {
@@ -318,6 +499,8 @@
           if (Array.isArray(p.orders)) state.orders = p.orders;
           if (Array.isArray(p.topups)) state.topups = p.topups;
           if (Array.isArray(p.users)) state.users = p.users;
+          if (typeof p.yearlyGoal === 'number' && p.yearlyGoal > 0) state.yearlyGoal = p.yearlyGoal;
+          if (typeof p.launchDate === 'string' && p.launchDate) state.launchDate = p.launchDate;
         }
       }
       const storeRaw = localStorage.getItem(STORE_SYNC_KEY);
@@ -336,13 +519,101 @@
       }
     } catch (e) {}
 
+
+    const ACCOUNTS_KEY = 'kavxy_accounts_v1';
+    const DELETED_PHONES_KEY = 'kavxy_deleted_phones_v1';
+    function getDeletedPhones() {
+      try { const d = JSON.parse(localStorage.getItem(DELETED_PHONES_KEY) || '[]'); return Array.isArray(d) ? d : []; } catch (e) { return []; }
+    }
+    function writeAccountModeration(u) {
+      try {
+        const raw = localStorage.getItem(ACCOUNTS_KEY);
+        const accs = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(accs)) {
+          const idx = accs.findIndex(a => a.phone === u.phone);
+          if (idx >= 0) {
+            accs[idx].suspended = !!u.suspended;
+            accs[idx].strikes = Number(u.strikes || 0);
+            localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs));
+          }
+        }
+      } catch (e) {}
+    }
+    function applyFakeReceiptStrike(phone) {
+      const u = state.users.find(x => x.phone === phone);
+      if (!u) return 'ငြင်းပယ်ပြီးပါပြီ';
+      u.strikes = Math.min(3, Number(u.strikes || 0) + 1);
+      if (u.strikes >= 3) {
+        u.suspended = true;
+        writeAccountModeration(u);
+        return `${u.name} — ပြေစာအတု ၃/၃ ကြိမ်ပြည့်၍ အကောင့်ယာယီပိတ်ထားပါပြီ`;
+      }
+      writeAccountModeration(u);
+      return `${u.name} — ငြင်းပယ်ပြီးပါပြီ (သတိပေးချက် ${u.strikes}/3 ကြိမ်)`;
+    }
+    function syncAccountsFromStorefront() {
+      try {
+        let accs = [];
+        const rawAccs = localStorage.getItem(ACCOUNTS_KEY);
+        if (rawAccs) {
+          const parsed = JSON.parse(rawAccs);
+          if (Array.isArray(parsed)) accs = parsed;
+        }
+        const rawStore = localStorage.getItem(STORE_SYNC_KEY);
+        let liveUser = null;
+        if (rawStore) {
+          const sp = JSON.parse(rawStore);
+          if (sp && Array.isArray(sp.accounts)) {
+            sp.accounts.forEach(sa => {
+              if (!accs.some(x => x.phone === sa.phone)) accs.push(sa);
+            });
+          }
+          if (sp && sp.user && sp.user.phone) liveUser = sp.user;
+        }
+        const delList = getDeletedPhones();
+        accs.forEach((a, idx) => {
+          if (!a || !a.phone || delList.includes(a.phone)) return;
+          let existing = state.users.find(u => u.phone === a.phone);
+          const isLiveOnline = (liveUser && liveUser.phone === a.phone) ? !!liveUser.loggedIn : !!a.online;
+          if (existing) {
+            existing.name = a.name || existing.name;
+            if (a.password) existing.password = a.password;
+            if (typeof a.balance === 'number') existing.balance = a.balance;
+            existing.online = isLiveOnline;
+            if (typeof existing.suspended !== 'boolean') existing.suspended = !!a.suspended;
+            if (typeof existing.strikes !== 'number') existing.strikes = Number(a.strikes || 0);
+            if (a.lastSeen) existing.lastSeen = a.lastSeen;
+          } else {
+            state.users.unshift({
+              id: 'U-' + Date.now().toString().slice(-4) + idx,
+              name: a.name || 'User',
+              phone: a.phone,
+              password: a.password || '',
+              balance: Number(a.balance || 0),
+              tickets: 0,
+              reseller: false,
+              online: isLiveOnline,
+              suspended: !!a.suspended,
+              strikes: Number(a.strikes || 0),
+              lastSeen: a.lastSeen || 0
+            });
+          }
+        });
+      } catch (e) {}
+    }
+    syncAccountsFromStorefront();
+    window.addEventListener('storage', () => { syncAccountsFromStorefront(); if (state.currentView === 'users' || state.currentView === 'dashboard') render(); });
+    window.addEventListener('focus', () => { syncAccountsFromStorefront(); if (state.currentView === 'users' || state.currentView === 'dashboard') render(); });
+
     function persist() {
       try {
         localStorage.setItem(ADMIN_KEY, JSON.stringify({
           adminOnline: state.adminOnline,
           orders: state.orders,
           topups: state.topups,
-          users: state.users
+          users: state.users,
+          yearlyGoal: state.yearlyGoal,
+          launchDate: state.launchDate
         }));
         // Sync Catalog, Prices, Images & Branding directly with User Storefront
         localStorage.setItem(SHARED_CATALOG_KEY, JSON.stringify({
@@ -350,7 +621,9 @@
           storeLogo: state.storeLogo,
           supportHours: state.supportHours,
           adminOnline: state.adminOnline,
-          games: state.catalog
+          games: state.catalog,
+          spinConfig: state.spinConfig,
+          coupons: state.coupons
         }));
       } catch (e) {
         showToast('သိမ်းဆည်းမှု ပမာဏ များနေပါသည်');
@@ -524,12 +797,25 @@
       document.getElementById('openSettingsBtn').click();
     });
 
+    document.querySelectorAll('.side-nav-btn').forEach(b => {
+      const nav = b.getAttribute('data-side-nav');
+      const active = nav === state.currentView || (state.currentView === 'game_prices' && nav === 'games') || (state.currentView === 'user_detail' && nav === 'users');
+      b.classList.toggle('bg-blue-50', active);
+      b.classList.toggle('text-blue-700', active);
+      b.classList.toggle('text-slate-600', !active);
+    });
     document.querySelectorAll('.nav-btn').forEach(b => {
         const nav = b.getAttribute('data-nav');
-        const active = nav === state.currentView || (state.currentView === 'game_prices' && nav === 'games');
-        b.classList.toggle('bg-white/20', active);
-        b.classList.toggle('border-white', active);
-        b.classList.toggle('border-white/55', !active);
+        const isCenter = b.getAttribute('data-center-btn') === 'true';
+        const active = nav === state.currentView || (state.currentView === 'game_prices' && nav === 'games') || (state.currentView === 'user_detail' && nav === 'users');
+        if (isCenter) {
+          b.classList.toggle('ring-4', active);
+          b.classList.toggle('ring-blue-300', active);
+        } else {
+          b.classList.toggle('bg-blue-50', active);
+          b.classList.toggle('text-blue-700', active);
+          b.classList.toggle('text-slate-500', !active);
+        }
       });
     }
 
@@ -542,46 +828,156 @@
       else if (state.currentView === 'games') { main.innerHTML = renderGames(); bindGames(); }
       else if (state.currentView === 'game_prices') { main.innerHTML = renderGamePrices(); bindGamePrices(); }
       else if (state.currentView === 'users') { main.innerHTML = renderUsers(); bindUsers(); }
+      else if (state.currentView === 'user_detail') { main.innerHTML = renderUserDetail(); bindUserDetail(); }
+      else if (state.currentView === 'spin_settings') { main.innerHTML = renderSpinSettings(); bindSpinSettings(); }
+      else if (state.currentView === 'coupons') { main.innerHTML = renderCoupons(); bindCoupons(); }
       if (window.lucide) lucide.createIcons();
     }
 
-    // ---------- 1. DASHBOARD ----------
+    // ---------- 1. DASHBOARD (Sales Breakdown + Incoming Order Message + Yearly Goal Celebration) ----------
+    function launchConfetti() {
+      const existing = document.getElementById('confettiLayer');
+      if (existing) existing.remove();
+      const layer = document.createElement('div');
+      layer.id = 'confettiLayer';
+      layer.className = 'confetti-layer';
+      const colors = ['#f59e0b', '#10b981', '#2563eb', '#ec4899', '#8b5cf6', '#eab308'];
+      for (let i = 0; i < 42; i++) {
+        const el = document.createElement('span');
+        el.className = 'confetti-piece';
+        el.style.left = (Math.random() * 100) + '%';
+        el.style.backgroundColor = colors[i % colors.length];
+        el.style.animationDelay = (Math.random() * 0.6) + 's';
+        el.style.animationDuration = (2.1 + Math.random() * 1.4) + 's';
+        layer.appendChild(el);
+      }
+      document.body.appendChild(layer);
+      setTimeout(() => layer.remove(), 4200);
+    }
+
+    function computeSalesTotals() {
+      const now = Date.now();
+      const dayMs = 24 * 60 * 60 * 1000;
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
+      let daily = 0, weekly = 0, monthly = 0, yearly = 0;
+      state.orders.filter(o => o.status === 'ထည့်ပြီး').forEach(o => {
+        const amt = Number(o.amount || 0);
+        let ts = now;
+        if (o.timestamp) {
+          const parsed = Date.parse(o.timestamp);
+          if (!isNaN(parsed)) ts = parsed;
+        }
+        const age = now - ts;
+        if (ts >= startOfToday.getTime() || age < dayMs) daily += amt;
+        if (age < 7 * dayMs) weekly += amt;
+        if (age < 30 * dayMs) monthly += amt;
+        if (age < 365 * dayMs) yearly += amt;
+      });
+      return { daily, weekly, monthly, yearly };
+    }
+
     function renderDashboard() {
-      const pendingOrders = state.orders.filter(o => o.status === 'စောင့်ဆိုင်း').length;
+      const pendingOrdersList = state.orders.filter(o => o.status === 'စောင့်ဆိုင်း');
+      const pendingOrders = pendingOrdersList.length;
       const pendingTopUps = state.topups.filter(t => t.status === 'စစ်ဆေးဆဲ').length;
-      const revenue = state.orders.filter(o => o.status === 'ထည့်ပြီး').reduce((s, o) => s + Number(o.amount || 0), 0);
+      const sales = computeSalesTotals();
+      const goal = Math.max(1000, Number(state.yearlyGoal || 5000000));
+      const pct = Math.min(100, Math.round((sales.yearly / goal) * 100));
+      const goalReached = sales.yearly >= goal;
+      const latestPending = pendingOrdersList[0];
 
       return `
         <div class="space-y-3.5 fade-in">
-          <div class="bg-white rounded-2xl p-4 shadow-md">
-            <div class="flex items-center justify-between mb-3">
+          <!-- Incoming Order Message Notification Banner -->
+          ${pendingOrders > 0 ? `
+            <div class="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-3.5 border border-amber-300 shadow-sm flex items-start gap-3">
+              <div class="relative w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="message-square-dot" class="w-5 h-5"></i>
+                <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] font-extrabold flex items-center justify-center border-2 border-white">${pendingOrders}</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-amber-900">📩 Order အသစ် စာဝင်နေပါသည် (${pendingOrders} ခု)</span>
+                  <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping shrink-0"></span>
+                </div>
+                <div class="text-[11px] font-semibold text-amber-800 mt-1 truncate">
+                  ${escapeHtml(latestPending.title || 'New Order')} • ID: ${escapeHtml(latestPending.gameId || '-')} • ${formatMMK(latestPending.amount)}
+                </div>
+                <button type="button" id="bannerGoOrdersBtn" class="mt-2 px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold">
+                  Order စစ်ဆေးမည် →
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Yearly Sales Celebration Banner -->
+          ${goalReached ? `
+            <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 rounded-2xl p-4 text-white shadow-md flex items-center justify-between gap-3">
               <div>
-                <div class="text-xs font-bold text-slate-500">Overview</div>
+                <div class="text-sm font-extrabold">🎉 ဂုဏ်ယူပါတယ်! အောင်ပွဲခံလိုက်ပါ</div>
+                <div class="text-[11px] text-emerald-50 mt-0.5">တစ်နှစ်တာ ရောင်းအားပန်းတိုင် (${formatMMK(goal)}) ပြည့်မြောက်ပြီးပါပြီ!</div>
+              </div>
+              <button type="button" id="celebrateAgainBtn" class="px-3 py-1.5 rounded-xl bg-white text-emerald-800 text-[11px] font-extrabold shrink-0 hover:bg-emerald-50">
+                🎊 Celebrate
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- 4 Sales Summary Cards: Daily / Weekly / Monthly / Yearly -->
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/90 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-bold text-slate-500">ရောင်းအား အကျဉ်းချုပ်</div>
                 <div class="text-base font-extrabold text-slate-900">${escapeHtml(state.storeName)}</div>
               </div>
-              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">✓ User Synced</span>
+              <button type="button" id="editLaunchDateBtn" class="px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold border border-blue-200 flex items-center gap-1 shrink-0">
+                <i data-lucide="calendar" class="w-3 h-3"></i>
+                ${(() => {
+                  const ld = state.launchDate || new Date().toISOString().slice(0, 10);
+                  const diff = Math.max(1, Math.floor((Date.now() - Date.parse(ld + 'T00:00:00')) / 86400000) + 1);
+                  return `စရောင်း: ${escapeHtml(ld)} (Day ${diff})`;
+                })()}
+              </button>
             </div>
+
             <div class="grid grid-cols-2 gap-2.5">
-              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
-                <div class="text-[11px] font-semibold text-blue-800">အောင်မြင်ပြီး ရောင်းရငွေ</div>
-                <div class="text-sm font-extrabold text-blue-950 mt-1">${formatMMK(revenue)}</div>
+              <div class="p-3 rounded-xl bg-sky-50 border border-sky-200/80">
+                <div class="text-[10px] font-bold text-sky-700">တစ်နေ့ရောင်းအား</div>
+                <div class="text-sm font-extrabold text-sky-950 mt-1">${formatMMK(sales.daily)}</div>
               </div>
-              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
-                <div class="text-[11px] font-semibold text-amber-800">စောင့်ဆိုင်း Order များ</div>
-                <div class="text-sm font-extrabold text-amber-950 mt-1">${pendingOrders} ခု</div>
+              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200/80">
+                <div class="text-[10px] font-bold text-blue-700">တစ်ပတ်ရောင်းအား</div>
+                <div class="text-sm font-extrabold text-blue-950 mt-1">${formatMMK(sales.weekly)}</div>
               </div>
-              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-                <div class="text-[11px] font-semibold text-emerald-800">စစ်ဆေးဆဲ ငွေဖြည့်</div>
-                <div class="text-sm font-extrabold text-emerald-950 mt-1">${pendingTopUps} ခု</div>
+              <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200/80">
+                <div class="text-[10px] font-bold text-indigo-700">တစ်လရောင်းအား</div>
+                <div class="text-sm font-extrabold text-indigo-950 mt-1">${formatMMK(sales.monthly)}</div>
               </div>
-              <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
-                <div class="text-[11px] font-semibold text-slate-700">ဂိမ်းအမျိုးအစားများ</div>
-                <div class="text-sm font-extrabold text-slate-900 mt-1">${state.catalog.length} ခု</div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200/80">
+                <div class="text-[10px] font-bold text-emerald-700">တစ်နှစ်ရောင်းအား</div>
+                <div class="text-sm font-extrabold text-emerald-950 mt-1">${formatMMK(sales.yearly)}</div>
+              </div>
+            </div>
+
+            <!-- Yearly Goal Progress -->
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-extrabold text-slate-800">🏆 တစ်နှစ်တာ ရောင်းအားပန်းတိုင် (${pct}%)</div>
+                <button type="button" id="editYearlyGoalBtn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold">ပန်းတိုင်ပြင်</button>
+              </div>
+              <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500 ${goalReached ? 'bg-gradient-to-r from-emerald-500 to-amber-400' : 'bg-gradient-to-r from-blue-600 to-sky-500'}" style="width:${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+                <span>${formatMMK(sales.yearly)}</span>
+                <span>Target: <strong class="text-slate-800">${formatMMK(goal)}</strong></span>
               </div>
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl overflow-hidden shadow-md">
+          <!-- Quick Actions -->
+          <div class="bg-white rounded-2xl overflow-hidden border border-slate-200/90">
             <div class="bg-[#141b2d] px-4 py-2.5 text-xs font-bold text-white flex items-center justify-between">
               <span>အမြန်စီမံရန် (Quick Actions)</span>
               <i data-lucide="zap" class="w-4 h-4 text-sky-400"></i>
@@ -597,10 +993,10 @@
               </button>
               <button type="button" id="qaGames" class="p-3 rounded-xl border border-slate-200 hover:bg-blue-50 text-left">
                 <div class="text-xs font-extrabold text-slate-900">ပုံနှင့် ဈေးနှုန်းပြင်ရန်</div>
-                <div class="text-[11px] text-blue-700 font-bold mt-0.5">Syncs to User</div>
+                <div class="text-[11px] text-blue-700 font-bold mt-0.5">${state.catalog.length} games</div>
               </button>
               <button type="button" id="qaUsers" class="p-3 rounded-xl border border-slate-200 hover:bg-blue-50 text-left">
-                <div class="text-xs font-extrabold text-slate-900">User ငွေထည့်/နုတ်</div>
+                <div class="text-xs font-extrabold text-slate-900">User စီမံခန့်ခွဲရန်</div>
                 <div class="text-[11px] text-slate-500 mt-0.5">${state.users.length} accounts</div>
               </button>
             </div>
@@ -610,58 +1006,369 @@
     }
 
     function bindDashboard() {
+      const goOrd = document.getElementById('bannerGoOrdersBtn');
+      if (goOrd) goOrd.addEventListener('click', () => navigate('orders'));
+      const celBtn = document.getElementById('celebrateAgainBtn');
+      if (celBtn) celBtn.addEventListener('click', launchConfetti);
+
+      const sales = computeSalesTotals();
+      if (sales.yearly >= Math.max(1000, Number(state.yearlyGoal || 5000000)) && !window._kavxyGoalCelebrated) {
+        window._kavxyGoalCelebrated = true;
+        setTimeout(launchConfetti, 250);
+      }
+
+      document.getElementById('editYearlyGoalBtn').addEventListener('click', () => {
+        openModal('တစ်နှစ်တာ ရောင်းအားပန်းတိုင် သတ်မှတ်ရန်', `
+          <div class="space-y-2.5 text-xs">
+            <label class="block font-bold text-slate-700">ရောင်းအားပန်းတိုင် (MMK)</label>
+            <input id="ygInp" type="number" min="1000" value="${Number(state.yearlyGoal || 5000000)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+            <button type="button" id="saveYgBtn" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold">သတ်မှတ်မည်</button>
+          </div>
+        `);
+        document.getElementById('saveYgBtn').addEventListener('click', () => {
+          const val = Number(document.getElementById('ygInp').value);
+          if (!val || val < 1000) { showToast('မှန်ကန်သော ငွေပမာဏ ထည့်ပါ'); return; }
+          state.yearlyGoal = val;
+          window._kavxyGoalCelebrated = false;
+          persist(); closeModal(); showToast('တစ်နှစ်တာ ရောင်းအားပန်းတိုင် သတ်မှတ်ပြီးပါပြီ'); render();
+        });
+      });
+
+      const ldBtn = document.getElementById('editLaunchDateBtn');
+      if (ldBtn) ldBtn.addEventListener('click', () => {
+        openModal('Website စတင်ရောင်းချသည့် ရက်စွဲ', `
+          <div class="space-y-2.5 text-xs">
+            <label class="block font-bold text-slate-700">စရောင်းသည့် ရက်စွဲ (Launch Date)</label>
+            <input id="ldInp" type="date" value="${escapeHtml(state.launchDate || new Date().toISOString().slice(0, 10))}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+            <button type="button" id="saveLdBtn" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold">သိမ်းဆည်းမည်</button>
+          </div>
+        `);
+        document.getElementById('saveLdBtn').addEventListener('click', () => {
+          const v = document.getElementById('ldInp').value;
+          if (!v) return;
+          state.launchDate = v;
+          persist(); closeModal(); showToast('စရောင်းသည့်ရက်စွဲ သတ်မှတ်ပြီးပါပြီ'); render();
+        });
+      });
       document.getElementById('qaOrders').addEventListener('click', () => navigate('orders'));
       document.getElementById('qaTopUps').addEventListener('click', () => navigate('topups'));
       document.getElementById('qaGames').addEventListener('click', () => navigate('games'));
       document.getElementById('qaUsers').addEventListener('click', () => navigate('users'));
     }
 
-    // ---------- 2. ORDERS ----------
+    // ---------- 2. ORDERS (STEP-BY-STEP) ----------
     function renderOrders() {
+      // If an order is selected, show the 3-step guided processing wizard
+      if (state.selectedOrderId) {
+        const o = state.orders.find(x => x.id === state.selectedOrderId);
+        if (o) {
+          const step = Math.min(3, Math.max(1, state.orderStep || 1));
+          const chk = state.orderChecks[o.id] || { idOk: false, pkgOk: false };
+          const isPending = o.status === 'စောင့်ဆိုင်း';
+          const statusCls = o.status === 'ထည့်ပြီး'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : o.status === 'စောင့်ဆိုင်း'
+              ? 'bg-amber-50 text-amber-700 border-amber-200'
+              : 'bg-rose-50 text-rose-700 border-rose-200';
+          const steps = [
+            { num: 1, label: 'Game / ID', sub: 'ID စစ်ရန်' },
+            { num: 2, label: 'Package', sub: 'ငွေ/ပြေစာ' },
+            { num: 3, label: 'Confirm', sub: 'အတည်ပြု' }
+          ];
+          const donePct = step === 1 ? '0%' : step === 2 ? '50%' : '100%';
+
+          const stepBody = step === 1 ? `
+            <div class="space-y-3 fade-in">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">အဆင့် ၁ • Game & Player ID</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusCls}">${escapeHtml(o.status)}</span>
+                </div>
+                <div class="grid grid-cols-1 gap-2">
+                  <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-semibold text-slate-400">Order ID</div>
+                      <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(o.id)}</div>
+                    </div>
+                    <button type="button" data-copy-val="${escapeHtml(o.id)}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold shrink-0">Copy</button>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-semibold text-slate-400">Game ID / Server</div>
+                      <div class="text-sm font-black text-blue-700 tracking-wide truncate">${escapeHtml(o.gameId || '-')}</div>
+                    </div>
+                    <button type="button" data-copy-val="${escapeHtml(o.gameId || '')}" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[10px] font-bold shrink-0">ID Copy</button>
+                  </div>
+                  ${o.server || o.zoneId ? `
+                  <div class="p-2.5 rounded-xl bg-white border border-slate-200">
+                    <div class="text-[10px] font-semibold text-slate-400">Server / Zone</div>
+                    <div class="text-xs font-bold text-slate-800">${escapeHtml(o.server || o.zoneId || '-')}</div>
+                  </div>` : ''}
+                  ${o.user || o.phone ? `
+                  <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-semibold text-slate-400">Customer</div>
+                      <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(o.user || 'Customer')} ${o.phone ? `• ${escapeHtml(o.phone)}` : ''}</div>
+                    </div>
+                    ${o.date ? `<span class="text-[10px] font-medium text-slate-400 shrink-0">${escapeHtml(o.date)}</span>` : ''}
+                  </div>` : ''}
+                </div>
+              </div>
+              <label class="flex items-center gap-2.5 p-3 rounded-xl border ${chk.idOk ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-white border-slate-200 text-slate-700'} cursor-pointer select-none">
+                <input id="chkStep1" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" ${chk.idOk ? 'checked' : ''} />
+                <span class="text-xs font-bold">Game ID နှင့် Server မှန်ကန်ကြောင်း စစ်ဆေးပြီး</span>
+              </label>
+            </div>
+          ` : step === 2 ? `
+            <div class="space-y-3 fade-in">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">အဆင့် ၂ • Package & ငွေပမာဏ</div>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="text-[10px] font-semibold text-slate-400">ဝယ်ယူသည့် Package</div>
+                      <div class="text-sm font-black text-slate-900 mt-0.5">${escapeHtml(o.title)}</div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-[10px] font-semibold text-slate-400">ကျသင့်ငွေ</div>
+                      <div class="text-sm font-black text-blue-700 mt-0.5">${formatMMK(o.amount)}</div>
+                    </div>
+                  </div>
+                  ${o.couponCode ? `
+                  <div class="flex items-center justify-between pt-2 border-t border-dashed border-slate-200 text-[11px]">
+                    <span class="text-slate-500 font-semibold">Coupon Code</span>
+                    <span class="px-2 py-0.5 rounded-md bg-violet-50 border border-violet-200 text-violet-700 font-bold">${escapeHtml(o.couponCode)}${o.discountPercent ? ` (-${o.discountPercent}%)` : ''}</span>
+                  </div>` : ''}
+                  ${o.payment ? `
+                  <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 text-[11px]">
+                    <span class="text-slate-500 font-semibold">ငွေပေးချေမှု</span>
+                    <span class="font-bold text-slate-800">${escapeHtml(o.payment)}</span>
+                  </div>` : ''}
+                </div>
+                ${o.slipImage ? `
+                  <button type="button" data-view-ord-slip="${o.id}" class="w-full py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i data-lucide="image" class="w-4 h-4"></i> ပြေစာပုံ ဖွင့်ကြည့်ရန်
+                  </button>
+                ` : `
+                  <div class="p-2.5 rounded-xl bg-white border border-dashed border-slate-200 text-center text-[11px] text-slate-400 font-medium">
+                    Wallet မှ တိုက်ရိုက်ပေးချေထားသည် (ပြေစာပုံ မပါဝင်ပါ)
+                  </div>
+                `}
+              </div>
+              <label class="flex items-center gap-2.5 p-3 rounded-xl border ${chk.pkgOk ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-white border-slate-200 text-slate-700'} cursor-pointer select-none">
+                <input id="chkStep2" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" ${chk.pkgOk ? 'checked' : ''} />
+                <span class="text-xs font-bold">Package နှင့် ကျသင့်ငွေ မှန်ကန်ကြောင်း စစ်ဆေးပြီး</span>
+              </label>
+            </div>
+          ` : `
+            <div class="space-y-3 fade-in">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">အဆင့် ၃ • အတည်ပြု / Confirm</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusCls}">${escapeHtml(o.status)}</span>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500">Order ID</span>
+                    <span class="font-bold text-slate-900">${escapeHtml(o.id)}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500">Game ID</span>
+                    <span class="font-extrabold text-blue-700">${escapeHtml(o.gameId || '-')}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500">Package</span>
+                    <span class="font-bold text-slate-900 text-right">${escapeHtml(o.title)}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <span class="text-slate-500 font-semibold">စုစုပေါင်း</span>
+                    <span class="text-sm font-black text-emerald-700">${formatMMK(o.amount)}</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                  <div class="px-2.5 py-2 rounded-xl border ${chk.idOk ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-white border-slate-200 text-slate-400'} font-bold flex items-center gap-1.5">
+                    <span>${chk.idOk ? '✓' : '○'}</span> Game ID စစ်ပြီး
+                  </div>
+                  <div class="px-2.5 py-2 rounded-xl border ${chk.pkgOk ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-white border-slate-200 text-slate-400'} font-bold flex items-center gap-1.5">
+                    <span>${chk.pkgOk ? '✓' : '○'}</span> Package စစ်ပြီး
+                  </div>
+                </div>
+              </div>
+              ${isPending ? `
+                <div class="space-y-2 pt-1">
+                  <button type="button" data-ord-act="ထည့်ပြီး" data-ord-id="${o.id}" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm flex items-center justify-center gap-1.5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> ✓ ထည့်ပြီး (Order အတည်ပြုမည်)
+                  </button>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-ord-act="မအောင်မြင်" data-ord-id="${o.id}" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">✕ ပယ်ဖျက်မည်</button>
+                    <button type="button" data-ord-act="ပြန်အမ်းပြီး" data-ord-id="${o.id}" class="py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold">↺ ပြန်အမ်းမည်</button>
+                  </div>
+                </div>
+              ` : `
+                <div class="p-3 rounded-xl border ${statusCls} text-center text-xs font-bold">
+                  ဤ Order သည် "${escapeHtml(o.status)}" အခြေအနေဖြစ်နေပါပြီ
+                </div>
+                <button type="button" data-ord-act="စောင့်ဆိုင်း" data-ord-id="${o.id}" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">
+                  ↺ စောင့်ဆိုင်း အဖြစ် ပြန်ပြောင်းမည်
+                </button>
+              `}
+            </div>
+          `;
+
+          return `
+            <div class="bg-white rounded-2xl overflow-hidden shadow-lg fade-in">
+              <div class="bg-[#141b2d] px-4 py-3 flex items-center justify-between text-white">
+                <button type="button" id="ordWizardBack" class="flex items-center gap-1.5 text-xs font-bold text-white/90 hover:text-white">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i> Order စာရင်းသို့
+                </button>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">Step ${step} / 3</span>
+              </div>
+
+              <div class="p-4 space-y-4">
+                <!-- Progress Stepper -->
+                <div class="relative px-2 pt-1 pb-2">
+                  <div class="absolute left-8 right-8 top-5 h-0.5 bg-slate-200">
+                    <div class="h-full bg-[#141b2d] transition-all duration-300" style="width:${donePct}"></div>
+                  </div>
+                  <div class="relative grid grid-cols-3 gap-1">
+                    ${steps.map(s => {
+                      const active = step === s.num;
+                      const done = step > s.num;
+                      return `
+                        <button type="button" data-ord-step="${s.num}" class="flex flex-col items-center gap-1 group">
+                          <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black border-2 transition-all ${done ? 'bg-emerald-600 border-emerald-600 text-white' : active ? 'bg-[#141b2d] border-[#141b2d] text-white shadow-md scale-105' : 'bg-white border-slate-300 text-slate-400'}">
+                            ${done ? '✓' : s.num}
+                          </div>
+                          <div class="text-[11px] font-extrabold leading-tight ${active || done ? 'text-slate-900' : 'text-slate-400'}">${s.label}</div>
+                          <div class="text-[9px] font-semibold text-slate-400 leading-none">${s.sub}</div>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                ${stepBody}
+
+                <!-- Step Navigation -->
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                  <button type="button" id="ordStepPrev" ${step === 1 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold ${step === 1 ? 'text-slate-300 bg-slate-50 cursor-not-allowed' : 'text-slate-700 bg-white hover:bg-slate-50'}">
+                    ← ရှေ့တစ်ဆင့်
+                  </button>
+                  ${step < 3 ? `
+                    <button type="button" id="ordStepNext" class="px-5 py-2 rounded-xl bg-[#141b2d] hover:bg-slate-800 text-white text-xs font-bold shadow-sm">
+                      နောက်တစ်ဆင့် →
+                    </button>
+                  ` : `
+                    <button type="button" id="ordWizardDoneBack" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                      စာရင်းပြန်ကြည့်မည်
+                    </button>
+                  `}
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          state.selectedOrderId = null;
+        }
+      }
+
+      // Queue / List view with pipeline step tabs
       const q = state.orderQuery.trim().toLowerCase();
+      const pendingCount = state.orders.filter(o => o.status === 'စောင့်ဆိုင်း').length;
+      const doneCount = state.orders.filter(o => o.status === 'ထည့်ပြီး').length;
+      const failCount = state.orders.filter(o => o.status === 'မအောင်မြင်').length;
+      const refundCount = state.orders.filter(o => o.status === 'ပြန်အမ်းပြီး').length;
+
       const list = state.orders.filter(o => {
         const stOk = state.orderFilter === 'all' || o.status === state.orderFilter;
         const qOk = !q || o.id.toLowerCase().includes(q) || (o.gameId || '').toLowerCase().includes(q) || o.title.toLowerCase().includes(q);
         return stOk && qOk;
       });
-      const filters = ['all', 'စောင့်ဆိုင်း', 'ထည့်ပြီး', 'မအောင်မြင်', 'ပြန်အမ်းပြီး'];
+      const filters = [
+        { k: 'all', label: 'အားလုံး', count: state.orders.length },
+        { k: 'စောင့်ဆိုင်း', label: '၁. စောင့်ဆိုင်း', count: pendingCount },
+        { k: 'ထည့်ပြီး', label: '၂. ထည့်ပြီး', count: doneCount },
+        { k: 'မအောင်မြင်', label: '၃. ပယ်ဖျက်', count: failCount },
+        { k: 'ပြန်အမ်းပြီး', label: 'ပြန်အမ်းပြီး', count: refundCount }
+      ];
 
       return `
         <div class="bg-white rounded-2xl overflow-hidden shadow-lg fade-in">
           <div class="bg-[#141b2d] px-4 py-3 flex items-center justify-between text-white">
-            <span class="text-sm font-bold">Order စီမံခန့်ခွဲမှု</span>
+            <div>
+              <div class="text-sm font-bold">Order စီမံခန့်ခွဲမှု</div>
+              <div class="text-[10px] text-white/65">Order တစ်ခုချင်းကို အဆင့်လိုက် စစ်ဆေးအတည်ပြုနိုင်သည်</div>
+            </div>
             <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">${list.length} ခု</span>
           </div>
           <div class="p-3.5 space-y-3">
+            <!-- Pipeline Stage Summary -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-adm-of="စောင့်ဆိုင်း" class="p-2.5 rounded-xl border text-left transition-all ${state.orderFilter === 'စောင့်ဆိုင်း' ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200 hover:bg-amber-50/40'}">
+                <div class="text-[10px] font-bold text-amber-700">Step 1 • စစ်ရန်</div>
+                <div class="text-lg font-black text-slate-900 leading-tight mt-0.5">${pendingCount}</div>
+              </button>
+              <button type="button" data-adm-of="ထည့်ပြီး" class="p-2.5 rounded-xl border text-left transition-all ${state.orderFilter === 'ထည့်ပြီး' ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200 hover:bg-emerald-50/40'}">
+                <div class="text-[10px] font-bold text-emerald-700">Step 2 • ထည့်ပြီး</div>
+                <div class="text-lg font-black text-slate-900 leading-tight mt-0.5">${doneCount}</div>
+              </button>
+              <button type="button" data-adm-of="မအောင်မြင်" class="p-2.5 rounded-xl border text-left transition-all ${state.orderFilter === 'မအောင်မြင်' ? 'bg-rose-50 border-rose-300' : 'bg-slate-50 border-slate-200 hover:bg-rose-50/40'}">
+                <div class="text-[10px] font-bold text-rose-700">Step 3 • ပယ်ဖျက်</div>
+                <div class="text-lg font-black text-slate-900 leading-tight mt-0.5">${failCount}</div>
+              </button>
+            </div>
+
             <input id="admOrdSearch" type="text" value="${escapeHtml(state.orderQuery)}" placeholder="Order ID သို့ Game ID ရှာရန်..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
+
             <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5">
               ${filters.map(f => `
-                <button type="button" data-adm-of="${f}" class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border ${state.orderFilter === f ? 'bg-[#141b2d] text-white border-[#141b2d]' : 'bg-white text-slate-600 border-slate-200'}">${f === 'all' ? 'အားလုံး' : f}</button>
+                <button type="button" data-adm-of="${f.k}" class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border ${state.orderFilter === f.k ? 'bg-[#141b2d] text-white border-[#141b2d]' : 'bg-white text-slate-600 border-slate-200'}">${f.label} (${f.count})</button>
               `).join('')}
             </div>
+
             <div class="space-y-2.5">
-              ${list.length ? list.map(o => `
-                <div class="p-3 rounded-xl border border-slate-200 space-y-2">
-                  <div class="flex items-start justify-between gap-2">
-                    <div>
-                      <div class="text-xs font-extrabold text-slate-900">${escapeHtml(o.title)}</div>
-                      <div class="text-[11px] text-slate-500">ID: ${escapeHtml(o.gameId || '-')} • ${escapeHtml(o.id)}</div>
+              ${list.length ? list.map(o => {
+                const isPending = o.status === 'စောင့်ဆိုင်း';
+                const isDone = o.status === 'ထည့်ပြီး';
+                const badgeCls = isDone
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : isPending
+                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                    : 'bg-rose-50 text-rose-700 border-rose-200';
+                return `
+                  <div class="p-3 rounded-2xl border ${isPending ? 'border-amber-200 bg-amber-50/20' : 'border-slate-200 bg-white'} space-y-2.5 transition-all hover:shadow-sm">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-xs font-extrabold text-slate-900">${escapeHtml(o.title)}</span>
+                          <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold border ${badgeCls}">${escapeHtml(o.status)}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">ID: <span class="font-bold text-slate-700">${escapeHtml(o.gameId || '-')}</span> • ${escapeHtml(o.id)}</div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="text-xs font-black text-blue-700">${formatMMK(o.amount)}</div>
+                        ${o.slipImage ? `<div class="text-[9px] font-bold text-sky-600 mt-0.5">ပြေစာပါသည်</div>` : ''}
+                      </div>
                     </div>
-                    <div class="text-right shrink-0">
-                      <div class="text-xs font-extrabold text-blue-700">${formatMMK(o.amount)}</div>
-                      <span class="text-[10px] font-bold ${o.status === 'ထည့်ပြီး' ? 'text-emerald-600' : o.status === 'စောင့်ဆိုင်း' ? 'text-amber-600' : 'text-rose-600'}">${escapeHtml(o.status)}</span>
+
+                    <!-- Mini 3-step indicator -->
+                    <div class="flex items-center gap-1.5 text-[9px] font-bold text-slate-400">
+                      <span class="flex items-center gap-1 ${isPending ? 'text-amber-700' : 'text-emerald-600'}"><span class="w-3.5 h-3.5 rounded-full flex items-center justify-center ${isPending ? 'bg-amber-100' : 'bg-emerald-100'}">${isPending ? '1' : '✓'}</span> Game ID</span>
+                      <span class="flex-1 h-px ${isPending ? 'bg-slate-200' : 'bg-emerald-300'}"></span>
+                      <span class="flex items-center gap-1 ${isDone ? 'text-emerald-600' : 'text-slate-400'}"><span class="w-3.5 h-3.5 rounded-full flex items-center justify-center ${isDone ? 'bg-emerald-100' : 'bg-slate-100'}">${isDone ? '✓' : '2'}</span> Package</span>
+                      <span class="flex-1 h-px ${isDone ? 'bg-emerald-300' : 'bg-slate-200'}"></span>
+                      <span class="flex items-center gap-1 ${isDone ? 'text-emerald-600' : 'text-slate-400'}"><span class="w-3.5 h-3.5 rounded-full flex items-center justify-center ${isDone ? 'bg-emerald-100' : 'bg-slate-100'}">${isDone ? '✓' : '3'}</span> Confirm</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-0.5">
+                      <button type="button" data-open-ord-wizard="${o.id}" class="flex-1 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 ${isPending ? 'bg-[#141b2d] hover:bg-slate-800 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
+                        ${isPending ? 'အဆင့်လိုက် စစ်ဆေးမည် →' : 'အသေးစိတ် ကြည့်မည် →'}
+                      </button>
+                      ${o.slipImage ? `<button type="button" data-view-ord-slip="${o.id}" class="px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold shrink-0"><i data-lucide="image" class="w-3.5 h-3.5"></i></button>` : ''}
                     </div>
                   </div>
-                  ${o.slipImage ? `<button type="button" data-view-ord-slip="${o.id}" class="w-full py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold flex items-center justify-center gap-1"><i data-lucide="image" class="w-3.5 h-3.5"></i> ပြေစာပုံကြည့်ရန်</button>` : ''}
-                  ${o.status === 'စောင့်ဆိုင်း' ? `
-                    <div class="grid grid-cols-3 gap-1.5 pt-1">
-                      <button type="button" data-ord-act="ထည့်ပြီး" data-ord-id="${o.id}" class="py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">✓ ထည့်ပြီး</button>
-                      <button type="button" data-ord-act="မအောင်မြင်" data-ord-id="${o.id}" class="py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold">✕ ပယ်ဖျက်</button>
-                      <button type="button" data-ord-act="ပြန်အမ်းပြီး" data-ord-id="${o.id}" class="py-1.5 rounded-lg bg-slate-700 text-white text-[11px] font-bold">↺ ပြန်အမ်း</button>
-                    </div>
-                  ` : ''}
-                </div>
-              `).join('') : '<div class="py-6 text-center text-xs text-slate-500">Order မရှိပါ</div>'}
+                `;
+              }).join('') : '<div class="py-8 text-center text-xs text-slate-500">Order မရှိပါ</div>'}
             </div>
           </div>
         </div>
@@ -669,13 +1376,64 @@
     }
 
     function bindOrders() {
+      // Wizard bindings
+      const backBtn = document.getElementById('ordWizardBack');
+      if (backBtn) backBtn.addEventListener('click', () => { state.selectedOrderId = null; render(); });
+      const doneBackBtn = document.getElementById('ordWizardDoneBack');
+      if (doneBackBtn) doneBackBtn.addEventListener('click', () => { state.selectedOrderId = null; render(); });
+
+      document.querySelectorAll('[data-ord-step]').forEach(b => b.addEventListener('click', () => {
+        state.orderStep = parseInt(b.getAttribute('data-ord-step'), 10) || 1;
+        render();
+      }));
+
+      const prevBtn = document.getElementById('ordStepPrev');
+      if (prevBtn) prevBtn.addEventListener('click', () => {
+        if ((state.orderStep || 1) > 1) { state.orderStep -= 1; render(); }
+      });
+      const nextBtn = document.getElementById('ordStepNext');
+      if (nextBtn) nextBtn.addEventListener('click', () => {
+        if ((state.orderStep || 1) < 3) { state.orderStep += 1; render(); }
+      });
+
+      const chk1 = document.getElementById('chkStep1');
+      if (chk1) chk1.addEventListener('change', () => {
+        if (!state.selectedOrderId) return;
+        state.orderChecks[state.selectedOrderId] = Object.assign({}, state.orderChecks[state.selectedOrderId], { idOk: chk1.checked });
+        render();
+      });
+      const chk2 = document.getElementById('chkStep2');
+      if (chk2) chk2.addEventListener('change', () => {
+        if (!state.selectedOrderId) return;
+        state.orderChecks[state.selectedOrderId] = Object.assign({}, state.orderChecks[state.selectedOrderId], { pkgOk: chk2.checked });
+        render();
+      });
+
+      document.querySelectorAll('[data-copy-val]').forEach(b => b.addEventListener('click', () => {
+        const val = b.getAttribute('data-copy-val') || '';
+        if (!val) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(() => showToast('Copy ကူးပြီးပါပြီ')).catch(() => showToast(val));
+        } else {
+          showToast(val);
+        }
+      }));
+
+      // List view bindings
       const sEl = document.getElementById('admOrdSearch');
-      sEl.addEventListener('input', e => {
+      if (sEl) sEl.addEventListener('input', e => {
         state.orderQuery = e.target.value; render();
         const next = document.getElementById('admOrdSearch');
         if (next) { next.focus(); next.setSelectionRange(state.orderQuery.length, state.orderQuery.length); }
       });
-      document.querySelectorAll('[data-adm-of]').forEach(b => b.addEventListener('click', () => { state.orderFilter = b.getAttribute('data-adm-of'); render(); }));
+      document.querySelectorAll('[data-adm-of]').forEach(b => b.addEventListener('click', () => {
+        state.orderFilter = b.getAttribute('data-adm-of'); render();
+      }));
+      document.querySelectorAll('[data-open-ord-wizard]').forEach(b => b.addEventListener('click', () => {
+        state.selectedOrderId = b.getAttribute('data-open-ord-wizard');
+        state.orderStep = 1;
+        render();
+      }));
       document.querySelectorAll('[data-view-ord-slip]').forEach(b => b.addEventListener('click', () => {
         const ord = state.orders.find(x => x.id === b.getAttribute('data-view-ord-slip'));
         if (ord && ord.slipImage) openReceiptModal(ord.title, formatMMK(ord.amount), ord.slipImage);
@@ -686,48 +1444,282 @@
           ord.status = b.getAttribute('data-ord-act');
           persist();
           showToast(`${ord.id} ကို "${ord.status}" အဖြစ် ပြောင်းလဲပြီးပါပြီ`);
+          if (ord.status !== 'စောင့်ဆိုင်း') {
+            state.selectedOrderId = null;
+          }
           render();
         }
       }));
     }
 
-    // ---------- 3. TOP-UPS ----------
+    // ---------- 3. TOP-UPS (STEP-BY-STEP) ----------
     function renderTopUps() {
+      // 3-Step Guided Receipt Verification Wizard
+      if (state.selectedTopUpId) {
+        const t = state.topups.find(x => x.id === state.selectedTopUpId);
+        if (t) {
+          const step = Math.min(3, Math.max(1, state.topupStep || 1));
+          const chk = state.topupChecks[t.id] || { slipOk: false };
+          const isPending = t.status === 'စစ်ဆေးဆဲ';
+          const slipImg = t.slipImage || makeSampleReceipt(t.bank || 'KBZ Pay', t.amount, t.ref || t.id);
+          const u = state.users.find(x => x.phone === t.phone);
+          const rawAmt = state.topupVerifyAmount !== '' ? state.topupVerifyAmount : String(t.amount || '');
+          const verifyAmt = Math.max(0, parseInt(rawAmt, 10) || 0);
+          const statusCls = t.status === 'အတည်ပြုပြီး'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : t.status === 'စစ်ဆေးဆဲ'
+              ? 'bg-amber-50 text-amber-700 border-amber-200'
+              : 'bg-rose-50 text-rose-700 border-rose-200';
+          const steps = [
+            { num: 1, label: 'ပြေစာပုံ', sub: 'စစ်ဆေးရန်' },
+            { num: 2, label: 'ငွေပမာဏ', sub: 'MMK ထည့်' },
+            { num: 3, label: 'အတည်ပြု', sub: 'Wallet ထည့်' }
+          ];
+          const donePct = step === 1 ? '0%' : step === 2 ? '50%' : '100%';
+
+          const stepBody = step === 1 ? `
+            <div class="space-y-3 fade-in">
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-slate-500">အဆင့် ၁ • ပြေစာပုံ & Customer</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusCls}">${escapeHtml(t.status)}</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-extrabold text-slate-900">${escapeHtml(t.user || 'Customer')}</span>
+                    <span class="text-[11px] font-bold text-slate-600">${escapeHtml(t.phone || '-')}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(t.bank || '-')} • Ref: <span class="font-bold text-slate-700">${escapeHtml(t.ref || t.id)}</span></div>
+                  ${u && Number(u.strikes || 0) > 0 ? `<div class="text-[10px] font-bold text-rose-600">⚠️ ယခင် ပြေစာအတု/ငြင်းပယ်မှု: ${u.strikes}/3</div>` : ''}
+                </div>
+                <div class="rounded-xl overflow-hidden border border-slate-200 bg-white">
+                  <img src="${slipImg}" alt="Receipt" class="w-full max-h-60 object-contain bg-slate-100" />
+                </div>
+                <button type="button" data-zoom-tp-slip="${t.id}" class="w-full py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold flex items-center justify-center gap-1.5">
+                  <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i> ပြေစာပုံ ချဲ့ကြည့်ရန်
+                </button>
+              </div>
+              <label class="flex items-center gap-2.5 p-3 rounded-xl border ${chk.slipOk ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-white border-slate-200 text-slate-700'} cursor-pointer select-none">
+                <input id="chkTpStep1" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" ${chk.slipOk ? 'checked' : ''} />
+                <span class="text-xs font-bold">ပြေစာပုံနှင့် ငွေလွှဲ ID မှန်ကန်ကြောင်း စစ်ဆေးပြီး</span>
+              </label>
+            </div>
+          ` : step === 2 ? `
+            <div class="space-y-3 fade-in">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="text-[11px] font-bold text-slate-500">အဆင့် ၂ • ပြေစာထဲမှ ငွေပမာဏ (MMK) ထည့်သွင်းပါ</div>
+                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-white border border-slate-200">
+                  <img src="${slipImg}" alt="Receipt" class="w-14 h-14 object-cover rounded-lg border border-slate-200 shrink-0" />
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(t.user || 'Customer')}</div>
+                    <div class="text-[11px] text-slate-500">${escapeHtml(t.bank || '-')} • ${escapeHtml(t.ref || t.id)}</div>
+                  </div>
+                  <button type="button" data-zoom-tp-slip="${t.id}" class="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 text-[10px] font-bold shrink-0">ကြည့်</button>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">ထည့်ပေးမည့် ငွေပမာဏ (ကျပ်)</label>
+                  <input id="tpVerifyAmtInput" type="number" min="0" step="100" value="${escapeHtml(String(verifyAmt || ''))}" placeholder="ဥပမာ - 10000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-black text-emerald-700 focus:outline-none focus:border-blue-600" ${!isPending ? 'disabled' : ''} />
+                </div>
+                ${isPending ? `
+                <div class="grid grid-cols-4 gap-1.5">
+                  ${[1000, 5000, 10000, 50000].map(v => `
+                    <button type="button" data-tp-add="${v}" class="py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 text-[10px] font-extrabold text-slate-700">+${(v/1000)}k</button>
+                  `).join('')}
+                </div>` : ''}
+                ${u ? `
+                <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between text-[11px]">
+                  <span class="text-slate-500 font-semibold">လက်ရှိ Wallet: <b class="text-slate-800">${formatMMK(u.balance)}</b></span>
+                  <span class="text-emerald-700 font-extrabold">→ ${formatMMK(u.balance + verifyAmt)}</span>
+                </div>` : ''}
+              </div>
+            </div>
+          ` : `
+            <div class="space-y-3 fade-in">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-slate-500">အဆင့် ၃ • အတည်ပြု / ငြင်းပယ်</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusCls}">${escapeHtml(t.status)}</span>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500">Customer</span>
+                    <span class="font-extrabold text-slate-900">${escapeHtml(t.user || 'Customer')} (${escapeHtml(t.phone || '-')})</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-slate-500">Bank / Ref</span>
+                    <span class="font-bold text-slate-800">${escapeHtml(t.bank || '-')} • ${escapeHtml(t.ref || t.id)}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                    <span class="text-slate-500 font-semibold">Wallet ထဲ ထည့်ပေးမည့်ငွေ</span>
+                    <span class="text-sm font-black text-emerald-700">+${formatMMK(verifyAmt)}</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                  <div class="px-2.5 py-2 rounded-xl border ${chk.slipOk ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-white border-slate-200 text-slate-400'} font-bold flex items-center gap-1.5">
+                    <span>${chk.slipOk ? '✓' : '○'}</span> ပြေစာစစ်ပြီး
+                  </div>
+                  <div class="px-2.5 py-2 rounded-xl border ${verifyAmt > 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-white border-slate-200 text-slate-400'} font-bold flex items-center gap-1.5">
+                    <span>${verifyAmt > 0 ? '✓' : '○'}</span> ငွေပမာဏ ${verifyAmt > 0 ? formatMMK(verifyAmt) : 'မထည့်ရသေး'}
+                  </div>
+                </div>
+              </div>
+              ${isPending ? `
+                <div class="space-y-2 pt-1">
+                  <button type="button" id="tpWizApproveBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm flex items-center justify-center gap-1.5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> ✓ အတည်ပြုပြီး Wallet ထဲထည့်မည် (+${formatMMK(verifyAmt)})
+                  </button>
+                  <button type="button" id="tpWizRejectBtn" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                    ✕ ငြင်းပယ်မည် (ပြေစာအတု Strike +1)
+                  </button>
+                </div>
+              ` : `
+                <div class="p-3 rounded-xl border ${statusCls} text-center text-xs font-bold">
+                  ဤငွေဖြည့်တောင်းဆိုမှုသည် "${escapeHtml(t.status)}" အခြေအနေဖြစ်နေပါပြီ
+                </div>
+              `}
+            </div>
+          `;
+
+          return `
+            <div class="bg-white rounded-2xl overflow-hidden shadow-lg fade-in">
+              <div class="bg-[#141b2d] px-4 py-3 flex items-center justify-between text-white">
+                <button type="button" id="tpWizardBack" class="flex items-center gap-1.5 text-xs font-bold text-white/90 hover:text-white">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i> မှတ်တမ်းသို့
+                </button>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">Step ${step} / 3</span>
+              </div>
+
+              <div class="p-4 space-y-4">
+                <!-- Stepper -->
+                <div class="relative px-2 pt-1 pb-2">
+                  <div class="absolute left-8 right-8 top-5 h-0.5 bg-slate-200">
+                    <div class="h-full bg-[#141b2d] transition-all duration-300" style="width:${donePct}"></div>
+                  </div>
+                  <div class="relative grid grid-cols-3 gap-1">
+                    ${steps.map(s => {
+                      const active = step === s.num;
+                      const done = step > s.num;
+                      return `
+                        <button type="button" data-tp-step="${s.num}" class="flex flex-col items-center gap-1">
+                          <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black border-2 transition-all ${done ? 'bg-emerald-600 border-emerald-600 text-white' : active ? 'bg-[#141b2d] border-[#141b2d] text-white shadow-md scale-105' : 'bg-white border-slate-300 text-slate-400'}">
+                            ${done ? '✓' : s.num}
+                          </div>
+                          <div class="text-[11px] font-extrabold leading-tight ${active || done ? 'text-slate-900' : 'text-slate-400'}">${s.label}</div>
+                          <div class="text-[9px] font-semibold text-slate-400 leading-none">${s.sub}</div>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                ${stepBody}
+
+                <!-- Navigation -->
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                  <button type="button" id="tpStepPrev" ${step === 1 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold ${step === 1 ? 'text-slate-300 bg-slate-50 cursor-not-allowed' : 'text-slate-700 bg-white hover:bg-slate-50'}">
+                    ← ရှေ့တစ်ဆင့်
+                  </button>
+                  ${step < 3 ? `
+                    <button type="button" id="tpStepNext" class="px-5 py-2 rounded-xl bg-[#141b2d] hover:bg-slate-800 text-white text-xs font-bold shadow-sm">
+                      နောက်တစ်ဆင့် →
+                    </button>
+                  ` : `
+                    <button type="button" id="tpWizardDoneBack" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                      စာရင်းပြန်ကြည့်မည်
+                    </button>
+                  `}
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          state.selectedTopUpId = null;
+        }
+      }
+
+      // Pipeline Queue View
+      const pendingCount = state.topups.filter(t => t.status === 'စစ်ဆေးဆဲ').length;
+      const doneCount = state.topups.filter(t => t.status === 'အတည်ပြုပြီး').length;
+      const rejCount = state.topups.filter(t => t.status === 'ငြင်းပယ်ပြီး').length;
       const list = state.topups.filter(t => state.topupFilter === 'all' || t.status === state.topupFilter);
+      const filters = [
+        { k: 'all', label: 'အားလုံး', count: state.topups.length },
+        { k: 'စစ်ဆေးဆဲ', label: '၁. စစ်ဆေးဆဲ', count: pendingCount },
+        { k: 'အတည်ပြုပြီး', label: '၂. အတည်ပြုပြီး', count: doneCount },
+        { k: 'ငြင်းပယ်ပြီး', label: '၃. ငြင်းပယ်ပြီး', count: rejCount }
+      ];
+
       return `
         <div class="bg-white rounded-2xl overflow-hidden shadow-lg fade-in">
           <div class="bg-[#141b2d] px-4 py-3 flex items-center justify-between text-white">
-            <span class="text-sm font-bold">ငွေဖြည့်တောင်းဆိုမှုများ</span>
+            <div>
+              <div class="text-sm font-bold">ငွေဖြည့်တောင်းဆိုမှုများ</div>
+              <div class="text-[10px] text-white/65">ပြေစာတစ်ခုချင်းကို အဆင့်လိုက် စစ်ဆေးအတည်ပြုနိုင်သည်</div>
+            </div>
             <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">${list.length} ခု</span>
           </div>
           <div class="p-3.5 space-y-3">
-            <div class="flex items-center gap-1.5">
-              ${['all', 'စစ်ဆေးဆဲ', 'အတည်ပြုပြီး', 'ငြင်းပယ်ပြီး'].map(f => `
-                <button type="button" data-adm-tf="${f}" class="px-3 py-1 rounded-full text-[11px] font-bold border ${state.topupFilter === f ? 'bg-[#141b2d] text-white border-[#141b2d]' : 'bg-white text-slate-600 border-slate-200'}">${f === 'all' ? 'အားလုံး' : f}</button>
+            <!-- Pipeline Summary -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-adm-tf="စစ်ဆေးဆဲ" class="p-2.5 rounded-xl border text-left transition-all ${state.topupFilter === 'စစ်ဆေးဆဲ' ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200 hover:bg-amber-50/40'}">
+                <div class="text-[10px] font-bold text-amber-700">Step 1 • စစ်ရန်</div>
+                <div class="text-lg font-black text-slate-900 leading-tight mt-0.5">${pendingCount}</div>
+              </button>
+              <button type="button" data-adm-tf="အတည်ပြုပြီး" class="p-2.5 rounded-xl border text-left transition-all ${state.topupFilter === 'အတည်ပြုပြီး' ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200 hover:bg-emerald-50/40'}">
+                <div class="text-[10px] font-bold text-emerald-700">Step 2 • အတည်ပြု</div>
+                <div class="text-lg font-black text-slate-900 leading-tight mt-0.5">${doneCount}</div>
+              </button>
+              <button type="button" data-adm-tf="ငြင်းပယ်ပြီး" class="p-2.5 rounded-xl border text-left transition-all ${state.topupFilter === 'ငြင်းပယ်ပြီး' ? 'bg-rose-50 border-rose-300' : 'bg-slate-50 border-slate-200 hover:bg-rose-50/40'}">
+                <div class="text-[10px] font-bold text-rose-700">Step 3 • ငြင်းပယ်</div>
+                <div class="text-lg font-black text-slate-900 leading-tight mt-0.5">${rejCount}</div>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5">
+              ${filters.map(f => `
+                <button type="button" data-adm-tf="${f.k}" class="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border ${state.topupFilter === f.k ? 'bg-[#141b2d] text-white border-[#141b2d]' : 'bg-white text-slate-600 border-slate-200'}">${f.label} (${f.count})</button>
               `).join('')}
             </div>
+
             <div class="space-y-2.5">
-              ${list.length ? list.map(t => `
-                <div class="p-3 rounded-xl border border-slate-200 space-y-2">
-                  <div class="flex items-start justify-between gap-2">
-                    <div>
-                      <div class="text-xs font-extrabold text-slate-900">${escapeHtml(t.user || 'Customer')} (${escapeHtml(t.phone || '-')})</div>
-                      <div class="text-[11px] text-slate-500">${escapeHtml(t.bank)} • ${escapeHtml(t.ref || t.id)}</div>
+              ${list.length ? list.map(t => {
+                const isPending = t.status === 'စစ်ဆေးဆဲ';
+                const isDone = t.status === 'အတည်ပြုပြီး';
+                const badgeCls = isDone
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : isPending
+                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                    : 'bg-rose-50 text-rose-700 border-rose-200';
+                return `
+                  <div class="p-3 rounded-2xl border ${isPending ? 'border-amber-200 bg-amber-50/20' : 'border-slate-200 bg-white'} space-y-2.5 transition-all hover:shadow-sm">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-xs font-extrabold text-slate-900">${escapeHtml(t.user || 'Customer')}</span>
+                          <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold border ${badgeCls}">${escapeHtml(t.status)}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(t.phone || '-')} • ${escapeHtml(t.bank)} • ${escapeHtml(t.ref || t.id)}</div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="text-xs font-black text-emerald-700">${t.amount ? '+' + formatMMK(t.amount) : 'စစ်ဆေးဆဲ'}</div>
+                      </div>
                     </div>
-                    <div class="text-right shrink-0">
-                      <div class="text-xs font-extrabold text-emerald-700">+${formatMMK(t.amount)}</div>
-                      <span class="text-[10px] font-bold ${t.status === 'အတည်ပြုပြီး' ? 'text-emerald-600' : t.status === 'စစ်ဆေးဆဲ' ? 'text-amber-600' : 'text-rose-600'}">${escapeHtml(t.status)}</span>
+
+                    <!-- Mini 3-step indicator -->
+                    <div class="flex items-center gap-1.5 text-[9px] font-bold text-slate-400">
+                      <span class="flex items-center gap-1 ${isPending ? 'text-amber-700' : 'text-emerald-600'}"><span class="w-3.5 h-3.5 rounded-full flex items-center justify-center ${isPending ? 'bg-amber-100' : 'bg-emerald-100'}">${isPending ? '1' : '✓'}</span> ပြေစာ</span>
+                      <span class="flex-1 h-px ${isPending ? 'bg-slate-200' : 'bg-emerald-300'}"></span>
+                      <span class="flex items-center gap-1 ${isDone ? 'text-emerald-600' : 'text-slate-400'}"><span class="w-3.5 h-3.5 rounded-full flex items-center justify-center ${isDone ? 'bg-emerald-100' : 'bg-slate-100'}">${isDone ? '✓' : '2'}</span> MMK</span>
+                      <span class="flex-1 h-px ${isDone ? 'bg-emerald-300' : 'bg-slate-200'}"></span>
+                      <span class="flex items-center gap-1 ${isDone ? 'text-emerald-600' : 'text-slate-400'}"><span class="w-3.5 h-3.5 rounded-full flex items-center justify-center ${isDone ? 'bg-emerald-100' : 'bg-slate-100'}">${isDone ? '✓' : '3'}</span> အတည်ပြု</span>
                     </div>
+
+                    <button type="button" data-open-tp-wizard="${t.id}" class="w-full py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 ${isPending ? 'bg-[#141b2d] hover:bg-slate-800 text-white shadow-sm' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
+                      ${isPending ? 'အဆင့်လိုက် ပြေစာစစ်ဆေးမည် →' : 'အသေးစိတ် ကြည့်မည် →'}
+                    </button>
                   </div>
-                  <button type="button" data-view-tp-slip="${t.id}" class="w-full py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 text-[11px] font-bold flex items-center justify-center gap-1"><i data-lucide="image" class="w-3.5 h-3.5"></i> ပြေစာပုံကြည့်ရန်</button>
-                  ${t.status === 'စစ်ဆေးဆဲ' ? `
-                    <div class="grid grid-cols-2 gap-2 pt-1">
-                      <button type="button" data-tp-act="approve" data-tp-id="${t.id}" class="py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">✓ အတည်ပြုမည်</button>
-                      <button type="button" data-tp-act="reject" data-tp-id="${t.id}" class="py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold">✕ ငြင်းပယ်မည်</button>
-                    </div>
-                  ` : ''}
-                </div>
-              `).join('') : '<div class="py-6 text-center text-xs text-slate-500">မှတ်တမ်း မရှိပါ</div>'}
+                `;
+              }).join('') : '<div class="py-8 text-center text-xs text-slate-500">မှတ်တမ်း မရှိပါ</div>'}
             </div>
           </div>
         </div>
@@ -735,45 +1727,106 @@
     }
 
     function bindTopUps() {
-      document.querySelectorAll('[data-adm-tf]').forEach(b => b.addEventListener('click', () => { state.topupFilter = b.getAttribute('data-adm-tf'); render(); }));
-      document.querySelectorAll('[data-view-tp-slip]').forEach(b => b.addEventListener('click', () => {
-        const tp = state.topups.find(x => x.id === b.getAttribute('data-view-tp-slip'));
+      // Wizard bindings
+      const backBtn = document.getElementById('tpWizardBack');
+      if (backBtn) backBtn.addEventListener('click', () => { state.selectedTopUpId = null; render(); });
+      const doneBackBtn = document.getElementById('tpWizardDoneBack');
+      if (doneBackBtn) doneBackBtn.addEventListener('click', () => { state.selectedTopUpId = null; render(); });
+
+      document.querySelectorAll('[data-tp-step]').forEach(b => b.addEventListener('click', () => {
+        state.topupStep = parseInt(b.getAttribute('data-tp-step'), 10) || 1;
+        render();
+      }));
+
+      const prevBtn = document.getElementById('tpStepPrev');
+      if (prevBtn) prevBtn.addEventListener('click', () => {
+        if ((state.topupStep || 1) > 1) { state.topupStep -= 1; render(); }
+      });
+      const nextBtn = document.getElementById('tpStepNext');
+      if (nextBtn) nextBtn.addEventListener('click', () => {
+        if ((state.topupStep || 1) < 3) { state.topupStep += 1; render(); }
+      });
+
+      const chk1 = document.getElementById('chkTpStep1');
+      if (chk1) chk1.addEventListener('change', () => {
+        if (!state.selectedTopUpId) return;
+        state.topupChecks[state.selectedTopUpId] = Object.assign({}, state.topupChecks[state.selectedTopUpId], { slipOk: chk1.checked });
+        render();
+      });
+
+      const amtInp = document.getElementById('tpVerifyAmtInput');
+      if (amtInp) amtInp.addEventListener('input', e => {
+        state.topupVerifyAmount = e.target.value;
+        const tp = state.topups.find(x => x.id === state.selectedTopUpId);
+        const u = tp ? state.users.find(x => x.phone === tp.phone) : null;
+        if (u) {
+          const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+          const preview = amtInp.closest('.space-y-3')?.querySelector('.text-emerald-700.font-extrabold');
+          if (preview) preview.textContent = `→ ${formatMMK(u.balance + val)}`;
+        }
+      });
+
+      document.querySelectorAll('[data-tp-add]').forEach(b => b.addEventListener('click', () => {
+        const add = parseInt(b.getAttribute('data-tp-add'), 10) || 0;
+        const tp = state.topups.find(x => x.id === state.selectedTopUpId);
+        const cur = Math.max(0, parseInt(state.topupVerifyAmount !== '' ? state.topupVerifyAmount : String((tp && tp.amount) || 0), 10) || 0);
+        state.topupVerifyAmount = String(cur + add);
+        render();
+      }));
+
+      document.querySelectorAll('[data-zoom-tp-slip]').forEach(b => b.addEventListener('click', () => {
+        const tp = state.topups.find(x => x.id === b.getAttribute('data-zoom-tp-slip'));
         if (!tp) return;
         const img = tp.slipImage || makeSampleReceipt(tp.bank || 'KBZ Pay', tp.amount, tp.ref || tp.id);
-        const canAct = tp.status === 'စစ်ဆေးဆဲ';
-        openReceiptModal(
-          `${tp.user || 'Customer'} (${tp.bank})`,
-          formatMMK(tp.amount),
-          img,
-          canAct ? (verifiedAmt) => {
-            tp.amount = verifiedAmt;
-            tp.status = 'အတည်ပြုပြီး';
-            const u = state.users.find(x => x.phone === tp.phone);
-            if (u) { u.balance += verifiedAmt; u.tickets += 1; }
-            syncUserToStorefront(tp.phone, verifiedAmt, 1);
-            persist(); showToast(`${formatMMK(verifiedAmt)} အတည်ပြုပြီး`); render();
-          } : null,
-          canAct ? () => {
-            tp.status = 'ငြင်းပယ်ပြီး';
-            persist(); showToast(`${tp.id} ကို ငြင်းပယ်ပြီးပါပြီ`); render();
-          } : null,
-          tp.amount
-        );
+        openReceiptModal(`${tp.user || 'Customer'} (${tp.bank})`, formatMMK(tp.amount), img, null, null, tp.amount);
       }));
-      document.querySelectorAll('[data-tp-act]').forEach(b => b.addEventListener('click', () => {
-        const tp = state.topups.find(x => x.id === b.getAttribute('data-tp-id'));
+
+      const approveBtn = document.getElementById('tpWizApproveBtn');
+      if (approveBtn) approveBtn.addEventListener('click', () => {
+        const tp = state.topups.find(x => x.id === state.selectedTopUpId);
         if (!tp) return;
-        if (b.getAttribute('data-tp-act') === 'approve') {
-          tp.status = 'အတည်ပြုပြီး';
-          const u = state.users.find(x => x.phone === tp.phone);
-          if (u) { u.balance += Number(tp.amount || 0); u.tickets += 1; }
-          syncUserToStorefront(tp.phone, Number(tp.amount || 0), 1);
-          showToast(`${formatMMK(tp.amount)} အတည်ပြုပြီး User Wallet ထဲထည့်ပြီးပါပြီ`);
-        } else {
-          tp.status = 'ငြင်းပယ်ပြီး';
-          showToast(`${tp.id} ကို ငြင်းပယ်ပြီးပါပြီ`);
+        const amt = Math.max(0, parseInt(state.topupVerifyAmount !== '' ? state.topupVerifyAmount : String(tp.amount || 0), 10) || 0);
+        if (amt <= 0) {
+          showToast('အရင်ဆုံး Step 2 တွင် ငွေပမာဏ (MMK) ထည့်သွင်းပါ');
+          state.topupStep = 2;
+          render();
+          return;
         }
+        tp.amount = amt;
+        tp.status = 'အတည်ပြုပြီး';
+        const u = state.users.find(x => x.phone === tp.phone);
+        if (u) { u.balance += amt; u.tickets += 1; }
+        syncUserToStorefront(tp.phone, amt, 1);
         persist();
+        showToast(`${formatMMK(amt)} အတည်ပြုပြီး User Wallet ထဲထည့်ပြီးပါပြီ`);
+        state.selectedTopUpId = null;
+        state.topupVerifyAmount = '';
+        render();
+      });
+
+      const rejectBtn = document.getElementById('tpWizRejectBtn');
+      if (rejectBtn) rejectBtn.addEventListener('click', () => {
+        const tp = state.topups.find(x => x.id === state.selectedTopUpId);
+        if (!tp) return;
+        tp.status = 'ငြင်းပယ်ပြီး';
+        const msg = applyFakeReceiptStrike(tp.phone);
+        persist();
+        showToast(msg);
+        state.selectedTopUpId = null;
+        state.topupVerifyAmount = '';
+        render();
+      });
+
+      // List view bindings
+      document.querySelectorAll('[data-adm-tf]').forEach(b => b.addEventListener('click', () => {
+        state.topupFilter = b.getAttribute('data-adm-tf'); render();
+      }));
+      document.querySelectorAll('[data-open-tp-wizard]').forEach(b => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-open-tp-wizard');
+        const tp = state.topups.find(x => x.id === id);
+        state.selectedTopUpId = id;
+        state.topupStep = 1;
+        state.topupVerifyAmount = tp && tp.amount ? String(tp.amount) : '';
         render();
       }));
     }
@@ -1310,36 +2363,60 @@
       }));
     }
 
-    // ---------- 5. USERS ----------
+    // ---------- 5. USERS (Compact Name+Balance Cards -> Separate Detail Page) ----------
     function renderUsers() {
+      syncAccountsFromStorefront();
       const q = state.userQuery.trim().toLowerCase();
+      const totalCount = state.users.length;
+      const onlineCount = state.users.filter(u => !!u.online).length;
       const list = state.users.filter(u => !q || u.name.toLowerCase().includes(q) || u.phone.includes(q));
       return `
-        <div class="bg-white rounded-2xl overflow-hidden shadow-lg fade-in">
-          <div class="bg-[#141b2d] px-4 py-3 flex items-center justify-between text-white">
-            <span class="text-sm font-bold">User များ စီမံခန့်ခွဲမှု</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">${list.length} ဦး</span>
-          </div>
-          <div class="p-3.5 space-y-3">
-            <input id="admUserSearch" type="text" value="${escapeHtml(state.userQuery)}" placeholder="အမည် သို့ ဖုန်းနံပါတ် ရှာရန်..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs" />
-            <div class="space-y-2.5">
-              ${list.map(u => `
-                <div class="p-3 rounded-xl border border-slate-200 space-y-2">
-                  <div class="flex items-center justify-between">
-                    <div>
-                      <div class="text-xs font-extrabold text-slate-900">${escapeHtml(u.name)} ${u.reseller ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px]">Reseller</span>' : ''}</div>
-                      <div class="text-[11px] text-slate-500">${escapeHtml(u.phone)} • 🎫 ${u.tickets} tickets</div>
-                    </div>
-                    <div class="text-xs font-extrabold text-blue-700">${formatMMK(u.balance)}</div>
-                  </div>
-                  <div class="grid grid-cols-3 gap-1.5">
-                    <button type="button" data-u-wallet="${u.id}" class="py-1.5 rounded-lg bg-[#141b2d] text-white text-[11px] font-bold">± ငွေပြင်</button>
-                    <button type="button" data-u-ticket="${u.id}" class="py-1.5 rounded-lg bg-sky-100 text-sky-900 text-[11px] font-bold">+1 Ticket</button>
-                    <button type="button" data-u-reseller="${u.id}" class="py-1.5 rounded-lg bg-slate-100 text-slate-800 text-[11px] font-bold">${u.reseller ? 'Remove VIP' : 'Make Reseller'}</button>
-                  </div>
-                </div>
-              `).join('')}
+        <div class="space-y-3.5 fade-in">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-[11px] font-semibold text-slate-500">စုစုပေါင်း User</div>
+                <div class="text-lg font-extrabold text-slate-900 leading-tight">${totalCount} <span class="text-xs font-bold text-slate-500">ဦး</span></div>
+              </div>
             </div>
+            <div class="bg-white rounded-2xl p-3.5 border border-emerald-200/80 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <i data-lucide="activity" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-[11px] font-semibold text-emerald-700">လက်ရှိ Online</div>
+                <div class="text-lg font-extrabold text-emerald-700 leading-tight">${onlineCount} <span class="text-xs font-bold text-emerald-600">ဦး</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-2.5 border border-slate-200/80 flex items-center gap-2">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 ml-1.5 shrink-0"></i>
+            <input id="admUserSearch" type="text" value="${escapeHtml(state.userQuery)}" placeholder="User အမည် ရှာရန်..." class="w-full py-1.5 pr-2 text-xs text-slate-800 outline-none bg-transparent" />
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            ${list.length ? list.map(u => {
+              const isOn = !!u.online;
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200/90 p-4 flex flex-col gap-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0 ${u.suspended ? 'bg-rose-500' : (isOn ? 'bg-emerald-500' : 'bg-slate-300')}"></span>
+                      <span class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(u.name)}</span>
+                      ${u.suspended ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-extrabold shrink-0">ပိတ်ထား</span>' : (Number(u.strikes || 0) > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold shrink-0">${u.strikes}/3</span>` : '')}
+                    </div>
+                    <span class="text-sm font-extrabold text-blue-700 shrink-0">${formatMMK(u.balance)}</span>
+                  </div>
+                  <button type="button" data-view-user="${u.id}" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200/80 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                    ဆက်ကြည့်ရန် <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              `;
+            }).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-xs font-bold text-slate-400 border border-slate-200">${q ? 'ရှာဖွေထားသော User မတွေ့ပါ' : 'User အကောင့် မရှိသေးပါ'}</div>`}
           </div>
         </div>
       `;
@@ -1353,19 +2430,197 @@
         if (next) { next.focus(); next.setSelectionRange(state.userQuery.length, state.userQuery.length); }
       });
 
-      document.querySelectorAll('[data-u-ticket]').forEach(b => b.addEventListener('click', () => {
-        const u = state.users.find(x => x.id === b.getAttribute('data-u-ticket'));
-        if (u) { u.tickets += 1; syncUserToStorefront(u.phone, 0, 1); persist(); showToast(u.name + ' အတွက် +1 Ticket ထည့်ပြီးပါပြီ'); render(); }
+      document.querySelectorAll('[data-view-user]').forEach(b => b.addEventListener('click', () => {
+        state.selectedUserId = b.getAttribute('data-view-user');
+        navigate('user_detail');
+      }));
+    }
+
+    function renderUserDetail() {
+      syncAccountsFromStorefront();
+      const u = state.users.find(x => x.id === state.selectedUserId) || state.users[0];
+      if (!u) return `<div class="bg-white rounded-2xl p-6 text-center text-xs font-bold text-slate-500">User မတွေ့ပါ</div>`;
+      const isOn = !!u.online;
+      const initial = escapeHtml((u.name || 'U').slice(0, 1).toUpperCase());
+      const pwReal = u.password ? escapeHtml(u.password) : 'မသတ်မှတ်ရသေးပါ';
+      return `
+        <div class="space-y-3.5 fade-in max-w-xl">
+          <div class="flex items-center justify-between">
+            <button type="button" id="udBackBtn" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i> နောက်သို့
+            </button>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 ${isOn ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/70 text-slate-600'}">
+              <span class="w-2 h-2 rounded-full ${isOn ? 'bg-emerald-500' : 'bg-slate-400'}"></span>${isOn ? 'Online' : 'Offline'}
+            </span>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden">
+            <div class="h-1.5 w-full ${isOn ? 'bg-emerald-500' : (u.reseller ? 'bg-amber-400' : 'bg-blue-600')}"></div>
+            <div class="p-4 space-y-4">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="relative shrink-0">
+                    <div class="w-12 h-12 rounded-2xl ${u.reseller ? 'bg-gradient-to-br from-amber-500 to-orange-500' : 'bg-gradient-to-br from-blue-600 to-indigo-600'} text-white font-extrabold text-lg flex items-center justify-center shadow-sm">
+                      ${initial}
+                    </div>
+                    <span class="w-3.5 h-3.5 rounded-full border-2 border-white ${isOn ? 'bg-emerald-500' : 'bg-slate-400'} absolute -bottom-0.5 -right-0.5"></span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(u.name)}</span>
+                      ${u.reseller ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold">VIP</span>' : ''}
+                    </div>
+                    <div class="text-xs font-semibold text-slate-500 mt-0.5">🎫 ${u.tickets} Spin Tickets</div>
+                  </div>
+                </div>
+                <div class="px-3 py-2 rounded-xl bg-blue-50 border border-blue-100 text-right shrink-0">
+                  <div class="text-[10px] font-semibold text-blue-600 leading-none">Wallet Balance</div>
+                  <div class="text-sm font-extrabold text-blue-800 mt-1">${formatMMK(u.balance)}</div>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-1.5 text-slate-500 shrink-0">
+                    <i data-lucide="phone" class="w-4 h-4"></i>
+                    <span class="font-semibold">Phone</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="font-bold text-slate-900 select-all truncate">${escapeHtml(u.phone)}</span>
+                    <button type="button" data-copy-phone="${escapeHtml(u.phone)}" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-bold text-slate-600 hover:bg-slate-100">Copy</button>
+                  </div>
+                </div>
+                <div class="border-t border-slate-200/80"></div>
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-1.5 text-slate-500 shrink-0">
+                    <i data-lucide="key-round" class="w-4 h-4"></i>
+                    <span class="font-semibold">Password</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span data-pw-val="${u.id}" data-pw-real="${pwReal}" class="font-bold text-slate-900 select-all truncate">${u.password ? '••••••' : pwReal}</span>
+                    ${u.password ? `<button type="button" data-pw-toggle="${u.id}" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-bold text-blue-700 hover:bg-blue-50">ကြည့်</button>` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Fake Receipt Strikes (3 Chances) -->
+              <div class="rounded-xl p-3 border ${u.suspended ? 'bg-rose-50 border-rose-200' : (Number(u.strikes || 0) > 0 ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-200/80')} space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-xs font-bold ${u.suspended ? 'text-rose-800' : 'text-slate-700'}">ပြေစာအတု သတိပေးချက် (၃ ကြိမ်အခွင့်အရေး)</div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${u.suspended ? 'bg-rose-600 text-white' : (Number(u.strikes || 0) > 0 ? 'bg-amber-500 text-white' : 'bg-emerald-100 text-emerald-700')}">${Number(u.strikes || 0)} / 3</span>
+                    ${Number(u.strikes || 0) > 0 ? `<button type="button" id="udResetStrikesBtn" class="px-2 py-0.5 rounded-md bg-white border border-slate-300 text-[10px] font-bold text-slate-700">Reset</button>` : ''}
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  ${[1, 2, 3].map(n => `<div class="h-1.5 rounded-full ${Number(u.strikes || 0) >= n ? 'bg-rose-500' : 'bg-slate-200'}"></div>`).join('')}
+                </div>
+                ${u.suspended ? '<div class="text-[11px] font-bold text-rose-700">⛔ ဤအကောင့်ကို လက်ရှိ ယာယီပိတ်ထားပါသည်</div>' : ''}
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" id="udWalletBtn" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">± ငွေပြင်</button>
+                <button type="button" id="udTicketBtn" class="py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition">+1 Ticket</button>
+                <button type="button" id="udResellerBtn" class="py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition">${u.reseller ? 'Un-VIP' : 'Make VIP'}</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
+                <button type="button" id="udSuspendBtn" class="py-2.5 rounded-xl text-xs font-bold border transition ${u.suspended ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'}">
+                  ${u.suspended ? '▶ အကောင့်ပြန်ဖွင့်မည်' : '⏸ ယာယီပိတ်မည်'}
+                </button>
+                <button type="button" id="udDeleteBtn" class="py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+                  🗑 အကောင့်ဖျက်သိမ်းမည်
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindUserDetail() {
+      const u = state.users.find(x => x.id === state.selectedUserId) || state.users[0];
+      const backBtn = document.getElementById('udBackBtn');
+      if (backBtn) backBtn.addEventListener('click', () => navigate('users'));
+      if (!u) return;
+
+      document.querySelectorAll('[data-copy-phone]').forEach(b => b.addEventListener('click', () => {
+        const ph = b.getAttribute('data-copy-phone');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ph).then(() => showToast('ဖုန်းနံပါတ် ကူးယူပြီးပါပြီ')).catch(() => showToast(ph));
+        } else {
+          showToast(ph);
+        }
       }));
 
-      document.querySelectorAll('[data-u-reseller]').forEach(b => b.addEventListener('click', () => {
-        const u = state.users.find(x => x.id === b.getAttribute('data-u-reseller'));
-        if (u) { u.reseller = !u.reseller; persist(); render(); }
+      document.querySelectorAll('[data-pw-toggle]').forEach(b => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-pw-toggle');
+        const span = document.querySelector(`[data-pw-val="${id}"]`);
+        if (!span) return;
+        const hidden = b.textContent.trim() === 'ကြည့်';
+        span.textContent = hidden ? span.getAttribute('data-pw-real') : '••••••';
+        b.textContent = hidden ? 'ဖျောက်' : 'ကြည့်';
       }));
 
-      document.querySelectorAll('[data-u-wallet]').forEach(b => b.addEventListener('click', () => {
-        const u = state.users.find(x => x.id === b.getAttribute('data-u-wallet'));
-        if (!u) return;
+      document.getElementById('udTicketBtn').addEventListener('click', () => {
+        u.tickets += 1; syncUserToStorefront(u.phone, 0, 1); persist(); showToast(u.name + ' အတွက် +1 Ticket ထည့်ပြီးပါပြီ'); render();
+      });
+
+      document.getElementById('udResellerBtn').addEventListener('click', () => {
+        u.reseller = !u.reseller; persist(); render();
+      });
+
+      const rstStrBtn = document.getElementById('udResetStrikesBtn');
+      if (rstStrBtn) {
+        rstStrBtn.addEventListener('click', () => {
+          u.strikes = 0;
+          writeAccountModeration(u);
+          persist();
+          showToast(u.name + ' ၏ သတိပေးချက်များကို 0/3 သို့ Reset လုပ်ပြီးပါပြီ');
+          render();
+        });
+      }
+
+      document.getElementById('udSuspendBtn').addEventListener('click', () => {
+        u.suspended = !u.suspended;
+        if (!u.suspended && Number(u.strikes || 0) >= 3) u.strikes = 0;
+        writeAccountModeration(u);
+        persist();
+        showToast(u.suspended ? u.name + ' အကောင့်ကို ယာယီပိတ်ထားပါပြီ' : u.name + ' အကောင့်ကို ပြန်ဖွင့်ပြီးပါပြီ');
+        render();
+      });
+
+      document.getElementById('udDeleteBtn').addEventListener('click', () => {
+        openModal('အကောင့်ဖျက်သိမ်းရန်', `
+          <div class="space-y-3 text-xs text-center">
+            <div class="font-bold text-slate-800">"${escapeHtml(u.name)}" (${escapeHtml(u.phone)}) အကောင့်ကို အပြီးတိုင် ဖျက်သိမ်းမလား?</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="cancelDelUser" class="py-2 rounded-xl border border-slate-300 font-bold">မဖျက်ပါ</button>
+              <button type="button" id="confirmDelUser" class="py-2 rounded-xl bg-rose-600 text-white font-bold">ဖျက်သိမ်းမည်</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('cancelDelUser').addEventListener('click', closeModal);
+        document.getElementById('confirmDelUser').addEventListener('click', () => {
+          try {
+            const del = getDeletedPhones();
+            if (!del.includes(u.phone)) { del.push(u.phone); localStorage.setItem(DELETED_PHONES_KEY, JSON.stringify(del)); }
+            const raw = localStorage.getItem(ACCOUNTS_KEY);
+            if (raw) {
+              const accs = JSON.parse(raw).filter(a => a.phone !== u.phone);
+              localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs));
+            }
+          } catch (e) {}
+          state.users = state.users.filter(x => x.id !== u.id);
+          state.selectedUserId = null;
+          persist();
+          closeModal();
+          showToast(u.name + ' အကောင့်ကို ဖျက်သိမ်းပြီးပါပြီ');
+          navigate('users');
+        });
+      });
+
+      document.getElementById('udWalletBtn').addEventListener('click', () => {
         openModal(`${u.name} — Wallet ပြင်ဆင်ရန်`, `
           <div class="space-y-2.5 text-xs">
             <div>လက်ရှိလက်ကျန်ငွေ: <strong class="text-blue-700">${formatMMK(u.balance)}</strong></div>
@@ -1386,6 +2641,346 @@
           if (!a || a <= 0) return;
           u.balance = Math.max(0, u.balance - a); syncUserToStorefront(u.phone, -a, 0); persist(); closeModal(); showToast(formatMMK(a) + ' နုတ်ပြီးပါပြီ'); render();
         });
+      });
+    }
+
+
+    function buildSpinWheelSVG(prizes, selectedIdx = -1, interactive = false) {
+      const n = prizes.length || 6;
+      const cx = 120, cy = 120, r = 114;
+      const seg = 360 / n;
+      const slices = prizes.map((p, i) => {
+        const startA = (i * seg - 90) * Math.PI / 180;
+        const endA = ((i + 1) * seg - 90) * Math.PI / 180;
+        const x1 = cx + r * Math.cos(startA);
+        const y1 = cy + r * Math.sin(startA);
+        const x2 = cx + r * Math.cos(endA);
+        const y2 = cy + r * Math.sin(endA);
+        const largeArc = seg > 180 ? 1 : 0;
+        const d = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+        const midDeg = i * seg + seg / 2 - 90;
+        const isSel = selectedIdx === i;
+        const strokeCol = isSel ? '#ffffff' : 'rgba(255,255,255,0.45)';
+        const strokeW = isSel ? '3.5' : '1.5';
+        const txtRaw = String(p.label || '');
+        const txtShow = txtRaw.length > 10 ? txtRaw.slice(0, 9) + '…' : txtRaw;
+        return `
+          <g ${interactive ? `data-wheel-slice="${i}" style="cursor:pointer;"` : ''}>
+            <path d="${d}" fill="${escapeHtml(p.color || '#2563eb')}" stroke="${strokeCol}" stroke-width="${strokeW}" />
+            <g transform="translate(${cx},${cy}) rotate(${midDeg})">
+              <text x="${r * 0.62}" y="4" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle" style="paint-order:stroke;stroke:rgba(15,23,42,0.35);stroke-width:2px;pointer-events:none;">${escapeHtml(txtShow)}</text>
+            </g>
+          </g>
+        `;
+      }).join('');
+      return `<svg viewBox="0 0 240 240" class="w-full h-full drop-shadow-md">${slices}<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="4" pointer-events="none"/></svg>`;
+    }
+
+    // ---------- 6. LUCKY SPIN SETTINGS (Interactive Visual Wheel Editor) ----------
+    function renderSpinSettings() {
+      const cfg = state.spinConfig || { enabled: true, prizes: [] };
+      const prizes = Array.isArray(cfg.prizes) ? cfg.prizes : [];
+      if (!prizes.length) return '';
+      if (state.selectedSpinSlice >= prizes.length || state.selectedSpinSlice < 0) state.selectedSpinSlice = 0;
+      const idx = state.selectedSpinSlice;
+      const cur = prizes[idx];
+      const totalWeight = prizes.reduce((s, p) => s + Math.max(0, Number(p.weight || 0)), 0);
+      return `
+        <div class="space-y-3.5 fade-in max-w-xl mx-auto">
+          <!-- Header Toggle -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-extrabold text-slate-900">🎡 Lucky Spin အဝိုင်းပြင်ရန်</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">အဝိုင်းပေါ်က အကွက်ကို နှိပ်ပြီး စာသား/အရောင် ပြင်နိုင်ပါသည်</div>
+            </div>
+            <button type="button" id="toggleSpinEnabledBtn" class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition shrink-0 ${cfg.enabled !== false ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}">
+              ${cfg.enabled !== false ? '● On (ဖွင့်)' : '○ Off (ပိတ်)'}
+            </button>
+          </div>
+
+          <!-- Visual Interactive SVG Wheel Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 text-center space-y-3">
+            <div class="relative w-64 h-64 mx-auto flex items-center justify-center">
+              <div id="adminWheelPreview" class="w-60 h-60">${buildSpinWheelSVG(prizes, idx, true)}</div>
+              <div class="absolute w-12 h-12 rounded-full bg-white border-4 border-slate-800 flex items-center justify-center shadow-md pointer-events-none">
+                <i data-lucide="star" class="w-4 h-4 text-slate-800 fill-slate-800"></i>
+              </div>
+            </div>
+
+            <!-- Slice Quick Selector Pills -->
+            <div class="flex items-center justify-center gap-1.5 flex-wrap">
+              ${prizes.map((p, i) => `
+                <button type="button" data-pick-slice="${i}" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition flex items-center gap-1.5 ${i === idx ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                  <span class="w-2.5 h-2.5 rounded-full border border-white/70 shrink-0" style="background:${escapeHtml(p.color || '#2563eb')}"></span>
+                  ${i + 1}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Single Active Slice Editor Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-md border border-slate-200" style="background:${escapeHtml(cur.color || '#2563eb')}"></span>
+                <span class="text-xs font-extrabold text-slate-900">အကွက် (${idx + 1} / ${prizes.length}) ပြင်ဆင်ရန်</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold">စုစုပေါင်း: ${totalWeight}%</span>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">အဝိုင်းပေါ်တွင် ပြမည့် စာသား (Text on Wheel)</label>
+              <input id="spLabelInp" type="text" value="${escapeHtml(cur.label || '')}" placeholder="ဥပမာ 500 ကျပ် / Try Again / Free Pass" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:border-blue-600" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">အရောင် (Color)</label>
+                <div class="flex items-center gap-2">
+                  <input id="spColorInp" type="color" value="${escapeHtml(cur.color || '#2563eb')}" class="w-10 h-9 rounded-lg border border-slate-300 cursor-pointer p-0.5 bg-white shrink-0" />
+                  <span id="spColorHex" class="text-[11px] font-mono text-slate-600">${escapeHtml(cur.color || '#2563eb')}</span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">ဆုအမျိုးအစား</label>
+                <select id="spTypeInp" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+                  <option value="mmk" ${cur.type !== 'none' && cur.type !== 'text' ? 'selected' : ''}>ငွေသား (MMK)</option>
+                  <option value="text" ${cur.type === 'text' ? 'selected' : ''}>စာသား / ပစ္စည်း</option>
+                  <option value="none" ${cur.type === 'none' ? 'selected' : ''}>Try Again</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">ငွေပမာဏ (MMK)</label>
+                <input id="spValueInp" type="number" min="0" value="${Number(cur.value || 0)}" ${cur.type === 'mmk' || !cur.type ? '' : 'disabled'} class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">ပေါက်နိုင်ခြေ (Weight %)</label>
+                <input id="spWeightInp" type="number" min="0" max="100" value="${Number(cur.weight ?? 10)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" id="spPrevSliceBtn" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">← ရှေ့အကွက်</button>
+              <button type="button" id="spNextSliceBtn" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">နောက်အကွက် →</button>
+            </div>
+
+            <button type="button" id="saveSpinCfgBtn" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+              Save &amp; Sync to User Storefront
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindSpinSettings() {
+      const cfg = state.spinConfig;
+      const prizes = cfg.prizes;
+      const idx = state.selectedSpinSlice;
+      const cur = prizes[idx];
+
+      function refreshWheelPreview() {
+        const w = document.getElementById('adminWheelPreview');
+        if (w) {
+          w.innerHTML = buildSpinWheelSVG(prizes, state.selectedSpinSlice, true);
+          bindWheelSlices();
+        }
+      }
+      function bindWheelSlices() {
+        document.querySelectorAll('[data-wheel-slice]').forEach(g => g.addEventListener('click', () => {
+          state.selectedSpinSlice = Number(g.getAttribute('data-wheel-slice'));
+          render();
+        }));
+      }
+      bindWheelSlices();
+
+      document.querySelectorAll('[data-pick-slice]').forEach(b => b.addEventListener('click', () => {
+        state.selectedSpinSlice = Number(b.getAttribute('data-pick-slice'));
+        render();
+      }));
+
+      document.getElementById('toggleSpinEnabledBtn').addEventListener('click', () => {
+        cfg.enabled = cfg.enabled === false ? true : false;
+        persist();
+        showToast(cfg.enabled ? 'Lucky Spin ကို ပြန်ဖွင့်ပြီးပါပြီ' : 'Lucky Spin ကို ခေတ္တပိတ်ထားပါပြီ');
+        render();
+      });
+
+      document.getElementById('spLabelInp').addEventListener('input', e => {
+        cur.label = e.target.value;
+        refreshWheelPreview();
+      });
+
+      document.getElementById('spColorInp').addEventListener('input', e => {
+        cur.color = e.target.value;
+        const hx = document.getElementById('spColorHex');
+        if (hx) hx.textContent = e.target.value;
+        refreshWheelPreview();
+      });
+
+      document.getElementById('spTypeInp').addEventListener('change', e => {
+        cur.type = e.target.value;
+        const vEl = document.getElementById('spValueInp');
+        if (cur.type === 'mmk') {
+          vEl.disabled = false;
+        } else {
+          cur.value = 0;
+          vEl.value = 0;
+          vEl.disabled = true;
+        }
+      });
+
+      document.getElementById('spValueInp').addEventListener('input', e => {
+        cur.value = Math.max(0, Number(e.target.value || 0));
+      });
+
+      document.getElementById('spWeightInp').addEventListener('input', e => {
+        cur.weight = Math.max(0, Number(e.target.value || 0));
+      });
+
+      document.getElementById('spPrevSliceBtn').addEventListener('click', () => {
+        state.selectedSpinSlice = (idx - 1 + prizes.length) % prizes.length;
+        render();
+      });
+
+      document.getElementById('spNextSliceBtn').addEventListener('click', () => {
+        state.selectedSpinSlice = (idx + 1) % prizes.length;
+        render();
+      });
+
+      document.getElementById('saveSpinCfgBtn').addEventListener('click', () => {
+        persist();
+        showToast('Lucky Spin အဝိုင်းကို သိမ်းပြီး User ဘက်သို့ Sync လုပ်ပြီးပါပြီ');
+        render();
+      });
+    }
+
+    // ---------- 7. DISCOUNT COUPON CARDS (% OFF) ----------
+    function renderCoupons() {
+      const list = Array.isArray(state.coupons) ? state.coupons : [];
+      return `
+        <div class="space-y-3.5 fade-in max-w-2xl">
+          <!-- Create Coupon Card Form -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-extrabold text-slate-900">🎟 လျှော့ဈေးကတ် (%) ထုတ်ပေးရန်</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">User ဘက်မှ ဝယ်ယူချိန် Code ရိုက်ထည့်၍ ဈေးနှုန်းလျှော့နိုင်ပါသည်</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold">${list.length} ကတ်</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Coupon Code</label>
+                <div class="flex gap-1.5">
+                  <input id="cpnCodeInp" type="text" placeholder="ဥပမာ KAVXY20" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold uppercase focus:outline-none focus:border-blue-600" />
+                  <button type="button" id="cpnGenCodeBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold shrink-0">Auto</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">လျှော့ဈေး (%)</label>
+                <input id="cpnPctInp" type="number" min="1" max="90" value="10" placeholder="10" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:border-blue-600" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">ကတ်အမည် / မှတ်ချက် (optional)</label>
+              <input id="cpnLabelInp" type="text" placeholder="ဥပမာ Weekend Special 10% OFF" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-blue-600" />
+            </div>
+
+            <button type="button" id="createCouponBtn" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+              + လျှော့ဈေးကတ် အသစ်ထုတ်မည်
+            </button>
+          </div>
+
+          <!-- Modern Perforated Stub Voucher Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            ${list.length ? list.map(c => {
+              const on = c.active !== false;
+              return `
+                <div class="relative flex rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-sm ${on ? '' : 'opacity-60 grayscale-[35%]'}">
+                  <!-- Left Dark VIP Stub -->
+                  <div class="w-24 shrink-0 flex flex-col items-center justify-center p-2.5 text-center relative ${on ? 'bg-slate-900 text-amber-300' : 'bg-slate-500 text-slate-100'} border-r-2 border-dashed border-slate-200">
+                    <span class="w-4 h-4 rounded-full bg-[#f4f6fb] border border-slate-200 absolute -right-[9px] -top-2"></span>
+                    <span class="w-4 h-4 rounded-full bg-[#f4f6fb] border border-slate-200 absolute -right-[9px] -bottom-2"></span>
+                    <div class="text-2xl font-black leading-none tracking-tight">${Number(c.percent || 0)}%</div>
+                    <div class="text-[10px] font-extrabold tracking-widest uppercase mt-1 ${on ? 'text-white' : 'text-slate-200'}">OFF</div>
+                  </div>
+
+                  <!-- Right Clean Ticket Body -->
+                  <div class="flex-1 min-w-0 p-3 flex flex-col justify-between gap-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(c.label || 'Discount Voucher')}</div>
+                        <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold ${on ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500 border border-slate-200'}">
+                          <span class="w-1.5 h-1.5 rounded-full ${on ? 'bg-emerald-500' : 'bg-slate-400'}"></span>${on ? 'Active' : 'Paused'}
+                        </span>
+                      </div>
+                      <button type="button" data-del-cpn="${c.id}" title="ဖျက်မည်" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-1.5">
+                      <button type="button" data-copy-cpn="${escapeHtml(c.code)}" title="Code ကူးယူရန်" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 border border-slate-200 flex items-center justify-between gap-1.5 text-left transition">
+                        <span class="text-[11px] font-mono font-extrabold text-slate-800 tracking-wider truncate">${escapeHtml(c.code)}</span>
+                        <i data-lucide="copy" class="w-3 h-3 text-slate-400 shrink-0"></i>
+                      </button>
+                      <button type="button" data-toggle-cpn="${c.id}" class="px-2.5 py-1.5 rounded-xl text-[10px] font-extrabold border shrink-0 transition ${on ? 'bg-slate-900 text-white border-slate-900 hover:bg-slate-800' : 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'}">
+                        ${on ? 'ပိတ်' : 'ဖွင့်'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('') : '<div class="sm:col-span-2 bg-white rounded-2xl p-6 text-center text-xs font-bold text-slate-400 border border-slate-200">လျှော့ဈေးကတ် မရှိသေးပါ</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindCoupons() {
+      document.getElementById('cpnGenCodeBtn').addEventListener('click', () => {
+        const pct = Math.min(90, Math.max(1, Number(document.getElementById('cpnPctInp').value || 10)));
+        const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+        document.getElementById('cpnCodeInp').value = `KAVXY${pct}-${rand}`;
+      });
+
+      document.getElementById('createCouponBtn').addEventListener('click', () => {
+        const code = document.getElementById('cpnCodeInp').value.trim().toUpperCase();
+        const percent = Math.min(90, Math.max(1, Number(document.getElementById('cpnPctInp').value || 0)));
+        const label = document.getElementById('cpnLabelInp').value.trim() || `${percent}% Discount Card`;
+        if (!code) { showToast('Coupon Code ထည့်ပါ (သို့) Auto နှိပ်ပါ'); return; }
+        if (!percent || percent < 1 || percent > 90) { showToast('1% မှ 90% အတွင်း ထည့်ပါ'); return; }
+        state.coupons = Array.isArray(state.coupons) ? state.coupons : [];
+        if (state.coupons.some(x => x.code.toUpperCase() === code)) { showToast('ဤ Code ရှိပြီးသား ဖြစ်ပါသည်'); return; }
+        state.coupons.unshift({ id: 'cpn-' + Date.now(), code, percent, label, active: true });
+        persist();
+        showToast(`${code} (${percent}% OFF) ကတ်ထုတ်ပြီးပါပြီ (User ဘက်သို့ Sync ပြီး)`);
+        render();
+      });
+
+      document.querySelectorAll('[data-copy-cpn]').forEach(b => b.addEventListener('click', () => {
+        const c = b.getAttribute('data-copy-cpn');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(c).then(() => showToast(c + ' ကူးယူပြီးပါပြီ')).catch(() => showToast(c));
+        } else {
+          showToast(c);
+        }
+      }));
+
+      document.querySelectorAll('[data-toggle-cpn]').forEach(b => b.addEventListener('click', () => {
+        const c = state.coupons.find(x => x.id === b.getAttribute('data-toggle-cpn'));
+        if (c) { c.active = c.active === false ? true : false; persist(); showToast(c.code + (c.active ? ' ဖွင့်ပြီးပါပြီ' : ' ပိတ်ပြီးပါပြီ')); render(); }
+      }));
+
+      document.querySelectorAll('[data-del-cpn]').forEach(b => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-del-cpn');
+        state.coupons = state.coupons.filter(x => x.id !== id);
+        persist(); showToast('လျှော့ဈေးကတ် ဖျက်ပြီးပါပြီ'); render();
       }));
     }
 
@@ -1442,10 +3037,84 @@
     });
 
     document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => navigate(b.getAttribute('data-nav'))));
+    document.querySelectorAll('[data-side-nav]').forEach(b => b.addEventListener('click', () => navigate(b.getAttribute('data-side-nav'))));
+    const sideSettingsBtn = document.getElementById('sideSettingsBtn');
+    if (sideSettingsBtn) sideSettingsBtn.addEventListener('click', () => document.getElementById('openSettingsBtn').click());
     document.getElementById('closeModalBtn').addEventListener('click', closeModal);
     document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target.id === 'modalOverlay') closeModal(); });
 
+
+    let _lastNotifiedOrderId = '';
+    let _pushTimer = null;
+    function showOrderPushPopup(order) {
+      const box = document.getElementById('orderPushNotif');
+      const body = document.getElementById('pushNotifBody');
+      if (!box || !body || !order) return;
+      body.textContent = `${order.title || 'New Order'} • ID: ${order.gameId || '-'} • ${formatMMK(order.amount)}`;
+      box.classList.add('show');
+      if (window.lucide) lucide.createIcons();
+      clearTimeout(_pushTimer);
+      _pushTimer = setTimeout(() => box.classList.remove('show'), 7000);
+    }
+    function checkIncomingOrdersPopup() {
+      const pending = state.orders.filter(o => o.status === 'စောင့်ဆိုင်း');
+      if (pending.length && pending[0].id !== _lastNotifiedOrderId) {
+        _lastNotifiedOrderId = pending[0].id;
+        showOrderPushPopup(pending[0]);
+      }
+    }
+    function pullNewStoreOrders() {
+      try {
+        const storeRaw = localStorage.getItem(STORE_SYNC_KEY);
+        if (!storeRaw) return;
+        const sp = JSON.parse(storeRaw);
+        let added = null;
+        if (sp && Array.isArray(sp.orders)) {
+          sp.orders.forEach(so => {
+            if (!state.orders.some(o => o.id === so.id)) {
+              state.orders.unshift(so);
+              if (!added) added = so;
+            }
+          });
+        }
+        if (added) {
+          persist();
+          showOrderPushPopup(added);
+          if (state.currentView === 'dashboard' || state.currentView === 'orders') render();
+        }
+      } catch (e) {}
+    }
+    window.addEventListener('storage', pullNewStoreOrders);
+    window.addEventListener('focus', pullNewStoreOrders);
+    document.getElementById('pushDismissBtn').addEventListener('click', () => {
+      document.getElementById('orderPushNotif').classList.remove('show');
+    });
+    document.getElementById('pushViewOrderBtn').addEventListener('click', () => {
+      document.getElementById('orderPushNotif').classList.remove('show');
+      navigate('orders');
+    });
+    setTimeout(checkIncomingOrdersPopup, 450);
+
     render();
   </script>
+  <!-- Drop-down Incoming Order Message Popup -->
+  <div id="orderPushNotif" role="alert">
+    <div class="bg-slate-900 text-white rounded-2xl p-3.5 shadow-2xl border border-slate-700/80 flex items-start gap-3">
+      <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+        <i data-lucide="bell-ring" class="w-5 h-5"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-amber-300">📩 Order အသစ် လာပါသည်!</span>
+          <button type="button" id="pushDismissBtn" class="text-slate-400 hover:text-white text-xs font-bold px-1">✕</button>
+        </div>
+        <div id="pushNotifBody" class="text-[11px] text-slate-200 mt-0.5 truncate"></div>
+        <div class="mt-2 flex items-center gap-2">
+          <button type="button" id="pushViewOrderBtn" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold">Order ကြည့်မည်</button>
+          <span class="text-[10px] text-slate-400">ယခုလေးတင်</span>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

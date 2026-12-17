@@ -43,6 +43,66 @@
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    /* Soft, subtle ambient glow (not too bright) */
+    .app-shell {
+      background:
+        radial-gradient(circle at 18% 8%, rgba(56, 189, 248, 0.16), transparent 40%),
+        radial-gradient(circle at 86% 24%, rgba(99, 102, 241, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(37, 99, 235, 0.18), transparent 44%),
+        #0b2a78;
+    }
+    #mainContent > * > .bg-white,
+    #mainContent .bg-white.rounded-2xl {
+      box-shadow: 0 6px 18px rgba(6, 18, 56, 0.22), 0 0 12px rgba(56, 189, 248, 0.10);
+    }
+    #headerBalance {
+      box-shadow: 0 2px 10px rgba(29, 78, 216, 0.32), 0 0 10px rgba(56, 189, 248, 0.18);
+    }
+    nav[class*="rounded-full"] {
+      box-shadow: 0 10px 26px rgba(6, 18, 56, 0.42), 0 0 18px rgba(56, 189, 248, 0.16) !important;
+    }
+    [data-center-btn="true"] {
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.42), 0 0 16px rgba(96, 165, 250, 0.28);
+      animation: softPulse 3.6s ease-in-out infinite;
+    }
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 4px 14px rgba(37, 99, 235, 0.42), 0 0 14px rgba(96, 165, 250, 0.22); }
+      50% { box-shadow: 0 4px 18px rgba(37, 99, 235, 0.52), 0 0 20px rgba(96, 165, 250, 0.34); }
+    }
+    [data-pkg-id]:hover, [data-game-id]:hover {
+      box-shadow: 0 8px 20px rgba(6, 18, 56, 0.28), 0 0 16px rgba(56, 189, 248, 0.26);
+    }
+
+    /* Desktop Version (>= 1024px); Phone (< 768px) & Tablet (768px-1023px) stay normal 480px version */
+    @media (min-width: 1024px) {
+      .app-shell {
+        max-width: 1120px;
+        min-height: 100vh;
+        padding-bottom: 96px;
+        border-left: 1px solid rgba(148, 163, 184, 0.16);
+        border-right: 1px solid rgba(148, 163, 184, 0.16);
+      }
+      .app-shell > header {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+      #mainContent {
+        padding-left: 24px;
+        padding-right: 24px;
+        padding-top: 20px;
+      }
+      #mainContent .grid-cols-3 {
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+      }
+      nav[class*="rounded-full"] {
+        max-width: 520px !important;
+      }
+      #modalOverlay > div {
+        max-width: 480px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -67,29 +127,35 @@
     </header>
 
     <!-- Main Dynamic View Container -->
-    <main id="mainContent" class="px-3.5 pt-3.5 pb-4 space-y-3.5"></main>
+    <main id="mainContent" class="px-3.5 pt-3.5 pb-20 space-y-3.5"></main>
 
-    <!-- Sticky 5-Tab Bottom Navigation Bar -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-[#0b2a78] border-t border-blue-400/25 px-2.5 py-2 grid grid-cols-5 gap-1.5">
-      <button type="button" data-nav="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-white/75 text-white transition">
-        <i data-lucide="home" class="w-4 h-4 mb-0.5"></i>
-        <span class="text-[10px] font-semibold">Home</span>
+    <!-- Floating Frosted-Pill 5-Tab Bottom Navigation Bar -->
+    <nav id="bottomNav" class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-28px)] max-w-[452px] z-40 bg-[#f1f5f9]/95 backdrop-blur-md rounded-full p-1.5 shadow-[0_10px_28px_rgba(6,18,56,0.38)] border border-white/80 grid grid-cols-5 items-center gap-1">
+      <button type="button" data-nav="home" aria-label="Home" class="nav-btn flex items-center justify-center h-11 rounded-full text-slate-900 transition">
+        <i data-lucide="home" class="w-5 h-5"></i>
       </button>
-      <button type="button" data-nav="shop" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-white/60 text-white/90 transition">
-        <i data-lucide="shopping-cart" class="w-4 h-4 mb-0.5"></i>
-        <span class="text-[10px] font-semibold">Shop</span>
+      <button type="button" data-nav="shop" aria-label="Shop" class="nav-btn flex items-center justify-center h-11 rounded-full text-slate-700 transition">
+        <i data-lucide="gem" class="w-5 h-5"></i>
       </button>
-      <button type="button" data-nav="orders" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-white/60 text-white/90 transition">
-        <i data-lucide="smartphone" class="w-4 h-4 mb-0.5"></i>
-        <span class="text-[10px] font-semibold">Order</span>
+      <button type="button" data-nav="orders" data-center-btn="true" aria-label="Orders" class="nav-btn flex items-center justify-center w-11 h-11 mx-auto rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-md transition">
+        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
       </button>
-      <button type="button" data-nav="spin" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-white/60 text-white/90 transition">
-        <i data-lucide="box" class="w-4 h-4 mb-0.5"></i>
-        <span class="text-[10px] font-semibold">Spin</span>
+      <button type="button" data-nav="spin" aria-label="Lucky Spin" class="nav-btn flex items-center justify-center h-11 rounded-full text-slate-700 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="12" cy="12" r="2"/>
+          <path d="M12 3v7"/>
+          <path d="M12 14v7"/>
+          <path d="M3 12h7"/>
+          <path d="M14 12h7"/>
+          <path d="M5.64 5.64l4.95 4.95"/>
+          <path d="M13.41 13.41l4.95 4.95"/>
+          <path d="M18.36 5.64l-4.95 4.95"/>
+          <path d="M10.59 13.41l-4.95 4.95"/>
+        </svg>
       </button>
-      <button type="button" data-nav="profile" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-lg border border-white/60 text-white/90 transition">
-        <i data-lucide="user" class="w-4 h-4 mb-0.5"></i>
-        <span class="text-[10px] font-semibold">Account</span>
+      <button type="button" data-nav="profile" aria-label="Account" class="nav-btn flex items-center justify-center h-11 rounded-full text-slate-700 transition">
+        <i data-lucide="message-circle-plus" class="w-5 h-5"></i>
       </button>
     </nav>
   </div>
@@ -402,13 +468,13 @@
       ]
     };
 
-    const SPIN_PRIZES = [
-      { label: '500 ကျပ်', type: 'mmk', value: 500, color: '#0ea5e9' },
-      { label: '1,000 ကျပ်', type: 'mmk', value: 1000, color: '#2563eb' },
-      { label: 'Try Again', type: 'none', value: 0, color: '#1e293b' },
-      { label: '3,000 ကျပ်', type: 'mmk', value: 3000, color: '#0284c7' },
-      { label: '5,000 ကျပ်', type: 'mmk', value: 5000, color: '#1d4ed8' },
-      { label: '500 ကျပ်', type: 'mmk', value: 500, color: '#38bdf8' }
+    let SPIN_PRIZES = [
+      { label: '500 ကျပ်', type: 'mmk', value: 500, color: '#0ea5e9', weight: 30 },
+      { label: '1,000 ကျပ်', type: 'mmk', value: 1000, color: '#2563eb', weight: 20 },
+      { label: 'Try Again', type: 'none', value: 0, color: '#1e293b', weight: 30 },
+      { label: '3,000 ကျပ်', type: 'mmk', value: 3000, color: '#0284c7', weight: 10 },
+      { label: '5,000 ကျပ်', type: 'mmk', value: 5000, color: '#1d4ed8', weight: 5 },
+      { label: '500 ကျပ်', type: 'mmk', value: 500, color: '#38bdf8', weight: 5 }
     ];
 
     // ---------- STATE ----------
@@ -416,7 +482,7 @@
     let state = {
       user: { loggedIn: false, name: '', phone: '', balance: 0 },
       accounts: [],
-      currentView: 'profile',
+      currentView: 'home',
       selectedGameId: 'mlbb',
       selectedServer: 'Global',
       searchQuery: '',
@@ -425,12 +491,15 @@
       shopZoneIdInput: '',
       topupCurrency: 'MMK',
       topupBankId: 'kpay',
+      topupStep: 1,
       topupAmount: '',
       topupScreenshotName: '',
       topupScreenshotData: '',
       topupHistoryFilter: 'all',
       orderSearchQuery: '',
       orderStatusFilter: 'all',
+      spinEnabled: true,
+      coupons: [{ id: 'cpn-1', code: 'KAVXY10', percent: 10, label: 'Welcome 10% OFF', active: true }],
       spinTickets: 0,
       spinRotation: 0,
       isSpinning: false,
@@ -443,13 +512,21 @@
       topups: []
     };
 
+    const ACCOUNTS_KEY = 'kavxy_accounts_v1';
     try {
+      const savedAccs = localStorage.getItem(ACCOUNTS_KEY);
+      if (savedAccs) {
+        const parsedAccs = JSON.parse(savedAccs);
+        if (Array.isArray(parsedAccs)) state.accounts = parsedAccs;
+      }
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const p = JSON.parse(saved);
         if (p && typeof p === 'object') {
           state.user = p.user || state.user;
-          state.accounts = Array.isArray(p.accounts) ? p.accounts : [];
+          if (Array.isArray(p.accounts) && p.accounts.length) {
+            state.accounts = p.accounts;
+          }
           if (state.user && state.user.loggedIn) state.currentView = 'home';
           state.orders = Array.isArray(p.orders) ? p.orders : [];
           state.topups = Array.isArray(p.topups) ? p.topups : [];
@@ -457,10 +534,28 @@
           state.spinPrizesWon = Array.isArray(p.spinPrizesWon) ? p.spinPrizesWon : [];
         }
       }
+      // Keep user's balance synced inside accounts list
+      if (state.user && state.user.phone && !state.accounts.some(a => a.phone === state.user.phone) && state.user.password) {
+        state.accounts.push({ name: state.user.name, phone: state.user.phone, password: state.user.password, balance: state.user.balance || 0 });
+      }
+      if (state.accounts.length > 0) {
+        state.authSubView = 'login';
+      }
     } catch (e) {}
 
     function persistState() {
       try {
+        if (state.user && state.user.phone) {
+          const idx = state.accounts.findIndex(a => a.phone === state.user.phone);
+          if (idx >= 0) {
+            state.accounts[idx].balance = state.user.balance || 0;
+            state.accounts[idx].name = state.user.name || state.accounts[idx].name;
+            if (state.user.password) state.accounts[idx].password = state.user.password;
+            state.accounts[idx].online = !!state.user.loggedIn;
+            state.accounts[idx].lastSeen = Date.now();
+          }
+        }
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(state.accounts));
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           user: state.user,
           accounts: state.accounts,
@@ -578,13 +673,30 @@
     }
 
     function renderHeaderAndNav() {
+      const loggedIn = !!(state.user && state.user.loggedIn);
+      const walletBtn = document.getElementById('headerWalletBtn');
+      const bottomNav = document.getElementById('bottomNav');
+      const mainEl = document.getElementById('mainContent');
+      if (walletBtn) walletBtn.classList.toggle('hidden', !loggedIn);
+      if (bottomNav) bottomNav.classList.toggle('hidden', !loggedIn);
+      if (mainEl) {
+        mainEl.classList.toggle('pb-20', loggedIn);
+        mainEl.classList.toggle('pb-6', !loggedIn);
+      }
       document.getElementById('headerBalance').textContent = formatMMK(state.user.balance) + ' +';
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const t = btn.getAttribute('data-nav');
+        const isCenter = btn.getAttribute('data-center-btn') === 'true';
         const active = state.currentView === t || (state.currentView === 'topup' && t === 'home') || (state.currentView === 'topup_history' && t === 'home');
-        btn.classList.toggle('bg-white/20', active);
-        btn.classList.toggle('border-white', active);
-        btn.classList.toggle('border-white/55', !active);
+        if (isCenter) {
+          btn.classList.toggle('ring-4', active);
+          btn.classList.toggle('ring-blue-300', active);
+        } else {
+          btn.classList.toggle('bg-white', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-slate-950', active);
+          btn.classList.toggle('text-slate-700', !active);
+        }
       });
     }
 
@@ -814,32 +926,30 @@
           openAuthRequiredModal();
           return;
         }
+        syncAccountStatusFromAdmin();
+        if (state.user.suspended) {
+          openModal('အကောင့်ယာယီပိတ်ထားပါသည်', '<p class="text-xs text-rose-700 font-semibold leading-relaxed text-center">ပြေစာအတု/စည်းကမ်းချိုးဖောက်မှုကြောင့် သင့်အကောင့်ကို Admin မှ ယာယီပိတ်ထားပါသည်။ ပြန်ဖွင့်လိုပါက Admin သို့ ဆက်သွယ်ပါ။</p>');
+          return;
+        }
         openPurchaseModal(game, pkg);
       }));
     }
 
     function openAuthRequiredModal() {
-      openModal('အကောင့်ဖွင့် / Login ဝင်ရန်', `
+      const hasAcc = Array.isArray(state.accounts) && state.accounts.length > 0;
+      openModal(hasAcc ? 'အကောင့်ဝင်ရန်' : 'အကောင့်ဖွင့်ရန်', `
         <div class="space-y-3 text-xs text-center">
           <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-semibold leading-relaxed">
-            Price List မှ ဝယ်ယူရန် အကောင့်မဖွင့်ရသေးပါက အကောင့်သစ်ဖွင့်ပါ (သို့မဟုတ်) Login ဝင်ပါ။
+            ${hasAcc ? 'Price List မှ ဝယ်ယူရန် ရှိပြီးသားအကောင့်ဖြင့် Login ဝင်ပေးပါ။' : 'Price List မှ ဝယ်ယူရန် အကောင့်အရင်ဖွင့်ပေးပါ။'}
           </div>
-          <button type="button" id="authReqRegBtn" class="w-full py-2.5 rounded-xl bg-[#141b2d] text-white font-bold flex items-center justify-center gap-1.5">
-            <i data-lucide="user-plus" class="w-4 h-4"></i> အကောင့်ဖွင့်ရန် (Register)
-          </button>
-          <button type="button" id="authReqLoginBtn" class="w-full py-2.5 rounded-xl border border-slate-300 text-slate-800 font-bold flex items-center justify-center gap-1.5">
-            <i data-lucide="log-in" class="w-4 h-4"></i> Login ဝင်ရန်
+          <button type="button" id="authReqActionBtn" class="w-full py-2.5 rounded-xl bg-[#141b2d] text-white font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="${hasAcc ? 'log-in' : 'user-plus'}" class="w-4 h-4"></i> ${hasAcc ? 'Login ဝင်ရန်' : 'အကောင့်ဖွင့်ရန်'}
           </button>
         </div>
       `);
-      document.getElementById('authReqRegBtn').addEventListener('click', () => {
+      document.getElementById('authReqActionBtn').addEventListener('click', () => {
         closeModal();
-        state.authSubView = 'register';
-        navigate('profile');
-      });
-      document.getElementById('authReqLoginBtn').addEventListener('click', () => {
-        closeModal();
-        state.authSubView = 'login';
+        state.authSubView = hasAcc ? 'login' : 'register';
         navigate('profile');
       });
     }
@@ -850,6 +960,8 @@
       let confirmed = false;
       let slipName = '';
       let slipData = '';
+      let couponInput = '';
+      let appliedCoupon = null;
       
       try {
         const savedIds = JSON.parse(localStorage.getItem('kavxy_saved_ids') || '{}');
@@ -862,7 +974,9 @@
       function renderModalBody() {
         const gid = state.shopGameIdInput.trim();
         const zid = state.shopZoneIdInput.trim();
-        const lack = Math.max(0, pkgPrice - state.user.balance);
+        const discountAmt = appliedCoupon ? Math.round(pkgPrice * (Number(appliedCoupon.percent || 0) / 100)) : 0;
+        const finalPrice = Math.max(0, pkgPrice - discountAmt);
+        const lack = Math.max(0, finalPrice - state.user.balance);
         const canBuy = confirmed && gid && (!game.needsZone || zid) && (payMethod === 'wallet' ? lack === 0 : Boolean(slipName));
         const bank = (BANKS_BY_CURRENCY.MMK || [])[0];
 
@@ -892,7 +1006,18 @@
 
             <div class="px-3.5 py-2.5 rounded-xl bg-slate-100 flex items-center justify-between font-extrabold text-slate-900">
               <span>${escapeHtml(pkg.name)}</span>
-              <span>${pkgPrice.toLocaleString('en-US')} ကျပ်</span>
+              <span class="text-right">
+                ${appliedCoupon ? `<span class="text-[10px] text-slate-400 line-through mr-1">${pkgPrice.toLocaleString('en-US')}</span><span class="text-emerald-700">${finalPrice.toLocaleString('en-US')} ကျပ်</span>` : `${pkgPrice.toLocaleString('en-US')} ကျပ်`}
+              </span>
+            </div>
+
+            <!-- Discount Coupon Input -->
+            <div class="space-y-1">
+              <div class="flex gap-1.5">
+                <input id="mCouponInp" type="text" value="${escapeHtml(couponInput)}" placeholder="လျှော့ဈေးကတ် Code (optional)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs uppercase focus:outline-none focus:border-blue-600" />
+                <button type="button" id="mApplyCouponBtn" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0">Apply</button>
+              </div>
+              ${appliedCoupon ? `<div class="text-[11px] font-bold text-emerald-700 flex items-center justify-between px-1"><span>🎟 ${escapeHtml(appliedCoupon.code)} (-${appliedCoupon.percent}% • -${discountAmt.toLocaleString('en-US')} ကျပ်)</span><button type="button" id="mClearCouponBtn" class="text-rose-600 underline">ဖြုတ်</button></div>` : ''}
             </div>
 
             <div>
@@ -982,6 +1107,21 @@
           updateBuyBtnState();
         });
 
+        const cInp = document.getElementById('mCouponInp');
+        if (cInp) cInp.addEventListener('input', e => { couponInput = e.target.value; });
+        const cApp = document.getElementById('mApplyCouponBtn');
+        if (cApp) cApp.addEventListener('click', () => {
+          const code = (couponInput || '').trim().toUpperCase();
+          if (!code) { showToast('Coupon Code ထည့်သွင်းပါ'); return; }
+          const found = (state.coupons || []).find(x => x.active !== false && String(x.code || '').toUpperCase() === code);
+          if (!found) { showToast('Coupon Code မမှန်ကန်ပါ (သို့) ပိတ်ထားပါသည်'); return; }
+          appliedCoupon = found;
+          showToast(`${found.code} (-${found.percent}% OFF) အသုံးပြုပြီးပါပြီ`);
+          renderModalBody();
+        });
+        const cClr = document.getElementById('mClearCouponBtn');
+        if (cClr) cClr.addEventListener('click', () => { appliedCoupon = null; couponInput = ''; renderModalBody(); });
+
         document.getElementById('mCancelBtn').addEventListener('click', closeModal);
 
         function updateBuyBtnState() {
@@ -1001,12 +1141,12 @@
           if (payMethod === 'wallet' && lack > 0) { showToast('လက်ကျန်ငွေ မလုံလောက်ပါ'); return; }
           if (payMethod === 'slip' && !slipName) { showToast('ငွေလွှဲပုံ ထည့်သွင်းပါ'); return; }
 
-          if (payMethod === 'wallet') state.user.balance -= pkgPrice;
+          if (payMethod === 'wallet') state.user.balance -= finalPrice;
           state.orders.unshift({
             id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
             title: `${game.name} • ${pkg.name}`,
             gameId: gVal + (zVal ? ` (${zVal})` : ''),
-            amount: pkgPrice,
+            amount: finalPrice,
             status: payMethod === 'wallet' ? 'ထည့်ပြီး' : 'စောင့်ဆိုင်း',
             slipImage: payMethod === 'slip' ? slipData : '',
             timestamp: new Date().toLocaleString()
@@ -1021,10 +1161,126 @@
       renderModalBody();
     }
 
-    // ---------- 3. TOP UP VIEW (ငွေဖြည့်မည် — Matches 1000021274.jpg) ----------
+    // ---------- 3. TOP UP VIEW (ငွေဖြည့်မည် — STEP-BY-STEP) ----------
     function renderTopUpView() {
       const banks = BANKS_BY_CURRENCY[state.topupCurrency] || BANKS_BY_CURRENCY.MMK;
       const activeBank = banks.find(b => b.id === state.topupBankId) || banks[0];
+      const step = Math.min(3, Math.max(1, state.topupStep || 1));
+      const steps = [
+        { num: 1, label: 'Payment', sub: 'ဘဏ်ရွေး' },
+        { num: 2, label: 'ပြေစာပုံ', sub: 'Upload' },
+        { num: 3, label: 'အတည်ပြု', sub: 'ပေးပို့' }
+      ];
+      const linePct = step === 1 ? '0%' : step === 2 ? '50%' : '100%';
+
+      const stepContent = step === 1 ? `
+        <div class="space-y-3.5 fade-in">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1.5">၁။ ငွေလွှဲအမျိုးအစားရွေးပါ</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-tp-curr="MMK" class="py-2.5 rounded-xl border text-xs font-extrabold transition ${state.topupCurrency === 'MMK' ? 'bg-[#141b2d] text-white border-[#141b2d] shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">MMK (ကျပ်)</button>
+              <button type="button" data-tp-curr="THB" class="py-2.5 rounded-xl border text-xs font-extrabold transition ${state.topupCurrency === 'THB' ? 'bg-[#141b2d] text-white border-[#141b2d] shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">THB (ဘတ်)</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1.5">၂။ ငွေလွှဲမည့် ဘဏ်ရွေးပါ</label>
+            <div class="space-y-2">
+              ${banks.map(b => {
+                const selected = activeBank.id === b.id;
+                return `
+                  <button type="button" data-tp-bank="${b.id}" class="w-full p-2.5 rounded-xl border flex items-center gap-3 text-left transition ${selected ? 'bg-blue-50/70 border-blue-500 shadow-sm' : 'bg-white border-slate-200 hover:bg-slate-50'}">
+                    <div class="w-10 h-10 rounded-xl ${b.badgeBg} text-white flex items-center justify-center text-[10px] font-extrabold text-center leading-tight p-1 shrink-0">
+                      ${escapeHtml(b.badgeText)}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(b.bank)}</div>
+                      <div class="text-[11px] text-slate-500 truncate">${escapeHtml(b.owner)}</div>
+                    </div>
+                    <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${selected ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300'}">
+                      ${selected ? '<span class="text-[10px] font-black leading-none">✓</span>' : ''}
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="bg-slate-100 rounded-xl p-3 border border-slate-200 space-y-1.5">
+            <div class="text-[10px] font-bold text-slate-500">လွှဲရမည့် အကောင့်နံပါတ် (${escapeHtml(activeBank.bank)})</div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-black text-slate-900 tracking-wide">${escapeHtml(activeBank.account)}</span>
+              <button type="button" id="copyBankAcctBtn" class="px-3.5 py-1.5 rounded-lg bg-[#141b2d] text-white text-xs font-bold shrink-0">Copy</button>
+            </div>
+            <div class="text-[10px] text-slate-500">အမည်: <span class="font-bold text-slate-700">${escapeHtml(activeBank.owner)}</span></div>
+          </div>
+        </div>
+      ` : step === 2 ? `
+        <div class="space-y-3.5 fade-in">
+          <div class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-lg ${activeBank.badgeBg} text-white flex items-center justify-center text-[9px] font-extrabold text-center leading-tight p-0.5 shrink-0">
+                ${escapeHtml(activeBank.badgeText)}
+              </div>
+              <div class="min-w-0">
+                <div class="text-[11px] font-extrabold text-slate-900 truncate">${escapeHtml(activeBank.bank)} • ${escapeHtml(activeBank.account)}</div>
+                <div class="text-[10px] text-slate-500 truncate">${escapeHtml(activeBank.owner)} (${escapeHtml(state.topupCurrency)})</div>
+              </div>
+            </div>
+            <button type="button" data-tp-goto="1" class="text-[10px] font-bold text-blue-700 underline shrink-0">ပြောင်းမည်</button>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Payment Screenshot ( ငွေလွှဲ Id ပါတဲ့ပုံ )</label>
+            <label class="block border-2 border-dashed ${state.topupScreenshotData ? 'border-emerald-300 bg-emerald-50/30' : 'border-sky-300 bg-sky-50/30'} rounded-2xl p-5 text-center cursor-pointer hover:bg-blue-50/50 transition">
+              <input id="topupFileInput" type="file" accept="image/*" class="hidden" />
+              ${state.topupScreenshotData ? `
+                <img src="${state.topupScreenshotData}" alt="Receipt" class="w-36 h-36 object-cover rounded-xl mx-auto mb-2 border border-emerald-300 shadow-sm" />
+                <div class="text-xs font-extrabold text-emerald-700 truncate">✓ ${escapeHtml(state.topupScreenshotName || 'Screenshot uploaded')}</div>
+                <div class="text-[10px] text-slate-500 mt-1">ပုံပြောင်းလိုပါက ဤနေရာကို ထပ်နှိပ်ပါ</div>
+              ` : `
+                <div class="w-12 h-12 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mx-auto mb-2">
+                  <i data-lucide="cloud-upload" class="w-7 h-7"></i>
+                </div>
+                <div class="text-xs font-extrabold text-sky-700">ငွေလွှဲပုံထည့်ရန်နှိပ်ပါ</div>
+                <div class="text-[10px] text-slate-500 mt-1">ငွေလွှဲ ID နှင့် ငွေပမာဏ ရှင်းလင်းစွာမြင်ရပါစေ</div>
+              `}
+            </label>
+            ${state.topupScreenshotData ? `
+              <button type="button" id="clearTopUpImgBtn" class="mt-2 w-full py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold">✕ ပုံဖယ်ရှားမည်</button>
+            ` : ''}
+          </div>
+        </div>
+      ` : `
+        <div class="space-y-3.5 fade-in">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="text-[11px] font-bold text-slate-500">ပေးပို့မည့် အချက်အလက် အတည်ပြုပါ</div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="text-slate-500">ငွေလွှဲဘဏ်</span>
+              <span class="font-extrabold text-slate-900">${escapeHtml(activeBank.bank)} (${escapeHtml(state.topupCurrency)})</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="text-slate-500">အကောင့်</span>
+              <span class="font-bold text-slate-800">${escapeHtml(activeBank.account)}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="text-slate-500">အမည်</span>
+              <span class="font-bold text-slate-800">${escapeHtml(activeBank.owner)}</span>
+            </div>
+            <div class="pt-2 border-t border-slate-200 flex items-center gap-3">
+              ${state.topupScreenshotData ? `<img src="${state.topupScreenshotData}" alt="Receipt" class="w-16 h-16 object-cover rounded-xl border border-slate-300 shrink-0" />` : ''}
+              <div class="min-w-0 flex-1">
+                <div class="text-[11px] font-extrabold text-emerald-700 truncate">✓ ${escapeHtml(state.topupScreenshotName || 'ပြေစာပုံ မရှိပါ')}</div>
+                <div class="text-[10px] text-slate-500 mt-0.5 leading-relaxed">ပြေစာပုံကို Admin မှ စစ်ဆေးပြီး ကျသင့်ငွေပမာဏကို သင့် Wallet သို့ တိုက်ရိုက်ထည့်ပေးပါမည်။</div>
+              </div>
+            </div>
+          </div>
+          <button type="button" id="submitTopUpBtn" ${state.user.suspended ? 'disabled' : ''} class="w-full py-3 rounded-xl ${state.user.suspended ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow'} text-xs font-black flex items-center justify-center gap-1.5">
+            <i data-lucide="send" class="w-4 h-4"></i> ✓ ပြေစာပေးပို့မည်
+          </button>
+        </div>
+      `;
+
       return `
         <div class="fade-in">
           <div class="bg-white rounded-2xl overflow-hidden shadow-lg">
@@ -1038,53 +1294,54 @@
               </button>
             </div>
 
-            <div class="p-4 space-y-3.5 text-slate-800">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">ငွေလွှဲအမျိုးအစားရွေးပါ</label>
-                <select id="topupCurrencySelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:border-blue-600">
-                  <option value="MMK" ${state.topupCurrency === 'MMK' ? 'selected' : ''}>MMK</option>
-                  <option value="THB" ${state.topupCurrency === 'THB' ? 'selected' : ''}>THB</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">ငွေလွှဲဘဏ်ရွေးပါ</label>
-                <select id="topupBankSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:border-blue-600">
-                  ${banks.map(b => `<option value="${b.id}" ${activeBank.id === b.id ? 'selected' : ''}>${escapeHtml(b.owner)} (${escapeHtml(b.bank)})</option>`).join('')}
-                </select>
-              </div>
-
-              <div class="flex items-center gap-3 pt-1">
-                <div class="w-11 h-11 rounded-xl ${activeBank.badgeBg} text-white flex items-center justify-center text-[10px] font-extrabold text-center leading-tight p-1 shrink-0">
-                  ${escapeHtml(activeBank.badgeText)}
+            <div class="p-4 space-y-4 text-slate-800">
+              ${state.user.suspended ? `
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 leading-relaxed">
+                  ⛔ သင့်အကောင့်ကို Admin မှ ယာယီပိတ်ထားပါသည်။ ငွေဖြည့်၍ မရနိုင်ပါ။
                 </div>
-                <div>
-                  <div class="text-xs font-extrabold text-slate-900">${escapeHtml(activeBank.owner)}</div>
-                  <div class="text-[11px] text-slate-500">${escapeHtml(activeBank.bank)}</div>
+              ` : (Number(state.user.strikes || 0) > 0 ? `
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 leading-relaxed">
+                  ⚠️ သတိပေးချက် — ပြေစာအတု/ငြင်းပယ်ခံရမှု: ${state.user.strikes}/3 ကြိမ် (၃ ကြိမ်ပြည့်ပါက အကောင့်ယာယီပိတ်ပါမည်)
+                </div>
+              ` : '')}
+
+              <!-- 3-Step Progress Stepper -->
+              <div class="relative px-2 pt-1 pb-1">
+                <div class="absolute left-8 right-8 top-5 h-0.5 bg-slate-200">
+                  <div class="h-full bg-[#141b2d] transition-all duration-300" style="width:${linePct}"></div>
+                </div>
+                <div class="relative grid grid-cols-3 gap-1">
+                  ${steps.map(s => {
+                    const active = step === s.num;
+                    const done = step > s.num;
+                    return `
+                      <button type="button" data-tp-goto="${s.num}" class="flex flex-col items-center gap-1">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black border-2 transition-all ${done ? 'bg-emerald-600 border-emerald-600 text-white' : active ? 'bg-[#141b2d] border-[#141b2d] text-white shadow-md scale-105' : 'bg-white border-slate-300 text-slate-400'}">
+                          ${done ? '✓' : s.num}
+                        </div>
+                        <div class="text-[11px] font-extrabold leading-tight ${active || done ? 'text-slate-900' : 'text-slate-400'}">${s.label}</div>
+                        <div class="text-[9px] font-semibold text-slate-400 leading-none">${s.sub}</div>
+                      </button>
+                    `;
+                  }).join('')}
                 </div>
               </div>
 
-              <div class="bg-slate-100 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 border border-slate-200">
-                <span class="text-xs font-bold text-slate-800 tracking-wide">${escapeHtml(activeBank.account)}</span>
-                <button type="button" id="copyBankAcctBtn" class="px-3.5 py-1.5 rounded-lg bg-[#141b2d] text-white text-xs font-bold">Copy</button>
+              ${stepContent}
+
+              <!-- Step Navigation Footer -->
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <button type="button" id="tpPrevStepBtn" ${step === 1 ? 'disabled' : ''} class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold ${step === 1 ? 'text-slate-300 bg-slate-50 cursor-not-allowed' : 'text-slate-700 bg-white hover:bg-slate-50'}">
+                  ← ရှေ့တစ်ဆင့်
+                </button>
+                ${step < 3 ? `
+                  <button type="button" id="tpNextStepBtn" class="px-5 py-2 rounded-xl bg-[#141b2d] hover:bg-slate-800 text-white text-xs font-bold shadow-sm">
+                    နောက်တစ်ဆင့် →
+                  </button>
+                ` : `
+                  <span class="text-[10px] font-bold text-slate-400">Step 3 / 3</span>
+                `}
               </div>
-
-
-
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Payment Screenshot ( ငွေလွှဲ Id ပါတဲ့ပုံ )</label>
-                <label class="block border border-slate-200 rounded-2xl p-6 text-center cursor-pointer hover:bg-blue-50/50 transition">
-                  <input id="topupFileInput" type="file" accept="image/*" class="hidden" />
-                  <div class="w-12 h-12 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mx-auto mb-2">
-                    <i data-lucide="cloud-upload" class="w-7 h-7"></i>
-                  </div>
-                  <div class="text-xs font-bold text-sky-600">
-                    ${state.topupScreenshotData ? `<img src="${state.topupScreenshotData}" alt="Receipt" class="w-28 h-28 object-cover rounded-xl mx-auto mb-2 border border-sky-300" />` : ''}${state.topupScreenshotName ? '✓ ' + escapeHtml(state.topupScreenshotName) : 'ငွေလွှဲပုံထည့်ရန်နှိပ်ပါ'}
-                  </div>
-                </label>
-              </div>
-
-              <button type="button" id="submitTopUpBtn" class="w-full py-3 rounded-xl bg-[#141b2d] hover:bg-slate-800 text-white text-xs font-bold shadow">ဝယ်ယူမည်</button>
             </div>
           </div>
 
@@ -1120,26 +1377,26 @@
       document.getElementById('topupBackBtn').addEventListener('click', () => navigate('home'));
       document.getElementById('topupToHistBtn').addEventListener('click', () => navigate('topup_history'));
 
-      document.getElementById('topupCurrencySelect').addEventListener('change', e => {
-        state.topupCurrency = e.target.value;
+      document.querySelectorAll('[data-tp-curr]').forEach(b => b.addEventListener('click', () => {
+        state.topupCurrency = b.getAttribute('data-tp-curr');
         state.topupBankId = BANKS_BY_CURRENCY[state.topupCurrency][0].id;
         render();
-      });
+      }));
 
-      document.getElementById('topupBankSelect').addEventListener('change', e => {
-        state.topupBankId = e.target.value;
+      document.querySelectorAll('[data-tp-bank]').forEach(b => b.addEventListener('click', () => {
+        state.topupBankId = b.getAttribute('data-tp-bank');
         render();
-      });
+      }));
 
-      document.getElementById('copyBankAcctBtn').addEventListener('click', () => {
+      const copyBtn = document.getElementById('copyBankAcctBtn');
+      if (copyBtn) copyBtn.addEventListener('click', () => {
         const banks = BANKS_BY_CURRENCY[state.topupCurrency] || BANKS_BY_CURRENCY.MMK;
         const b = banks.find(x => x.id === state.topupBankId) || banks[0];
         copyText(b.account, b.bank);
       });
 
-      
-
-      document.getElementById('topupFileInput').addEventListener('change', e => {
+      const fileInp = document.getElementById('topupFileInput');
+      if (fileInp) fileInp.addEventListener('change', e => {
         const file = e.target.files && e.target.files[0];
         if (file) {
           state.topupScreenshotName = file.name;
@@ -1147,10 +1404,52 @@
         }
       });
 
-      document.getElementById('submitTopUpBtn').addEventListener('click', () => {
+      const clearImgBtn = document.getElementById('clearTopUpImgBtn');
+      if (clearImgBtn) clearImgBtn.addEventListener('click', () => {
+        state.topupScreenshotName = '';
+        state.topupScreenshotData = '';
+        render();
+      });
+
+      document.querySelectorAll('[data-tp-goto]').forEach(b => b.addEventListener('click', () => {
+        const target = parseInt(b.getAttribute('data-tp-goto'), 10) || 1;
+        if (target === 3 && !state.topupScreenshotName) {
+          showToast('အရင်ဆုံး Payment Screenshot ထည့်သွင်းပါ');
+          state.topupStep = 2;
+        } else {
+          state.topupStep = target;
+        }
+        render();
+      }));
+
+      const prevBtn = document.getElementById('tpPrevStepBtn');
+      if (prevBtn) prevBtn.addEventListener('click', () => {
+        if ((state.topupStep || 1) > 1) { state.topupStep = (state.topupStep || 1) - 1; render(); }
+      });
+
+      const nextBtn = document.getElementById('tpNextStepBtn');
+      if (nextBtn) nextBtn.addEventListener('click', () => {
+        const cur = state.topupStep || 1;
+        if (cur === 2 && !state.topupScreenshotName) {
+          showToast('Payment Screenshot ထည့်သွင်းပါ');
+          return;
+        }
+        state.topupStep = Math.min(3, cur + 1);
+        render();
+      });
+
+      const submitBtn = document.getElementById('submitTopUpBtn');
+      if (submitBtn) submitBtn.addEventListener('click', () => {
+        syncAccountStatusFromAdmin();
+        if (state.user.suspended) {
+          showToast('သင့်အကောင့်ကို ယာယီပိတ်ထားပါသည်');
+          return;
+        }
         const amt = 0;
         if (!state.topupScreenshotName) {
           showToast('Payment Screenshot ထည့်သွင်းပါ');
+          state.topupStep = 2;
+          render();
           return;
         }
         const banks = BANKS_BY_CURRENCY[state.topupCurrency] || BANKS_BY_CURRENCY.MMK;
@@ -1168,6 +1467,7 @@
         state.topupAmount = '';
         state.topupScreenshotName = '';
         state.topupScreenshotData = '';
+        state.topupStep = 1;
         persistState();
         showToast('ငွေဖြည့်တောင်းဆိုမှု ပေးပို့ပြီးပါပြီ (Admin စစ်ဆေးပြီးလျှင် ထည့်ပေးပါမည်)');
         navigate('topup_history');
@@ -1317,6 +1617,38 @@
     }
 
     // ---------- 6. LUCKY SPIN VIEW (Matches 1000021277.jpg) ----------
+
+    function buildSpinWheelSVG(prizes, selectedIdx = -1, interactive = false) {
+      const n = prizes.length || 6;
+      const cx = 120, cy = 120, r = 114;
+      const seg = 360 / n;
+      const slices = prizes.map((p, i) => {
+        const startA = (i * seg - 90) * Math.PI / 180;
+        const endA = ((i + 1) * seg - 90) * Math.PI / 180;
+        const x1 = cx + r * Math.cos(startA);
+        const y1 = cy + r * Math.sin(startA);
+        const x2 = cx + r * Math.cos(endA);
+        const y2 = cy + r * Math.sin(endA);
+        const largeArc = seg > 180 ? 1 : 0;
+        const d = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+        const midDeg = i * seg + seg / 2 - 90;
+        const isSel = selectedIdx === i;
+        const strokeCol = isSel ? '#ffffff' : 'rgba(255,255,255,0.45)';
+        const strokeW = isSel ? '3.5' : '1.5';
+        const txtRaw = String(p.label || '');
+        const txtShow = txtRaw.length > 10 ? txtRaw.slice(0, 9) + '…' : txtRaw;
+        return `
+          <g ${interactive ? `data-wheel-slice="${i}" style="cursor:pointer;"` : ''}>
+            <path d="${d}" fill="${escapeHtml(p.color || '#2563eb')}" stroke="${strokeCol}" stroke-width="${strokeW}" />
+            <g transform="translate(${cx},${cy}) rotate(${midDeg})">
+              <text x="${r * 0.62}" y="4" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle" style="paint-order:stroke;stroke:rgba(15,23,42,0.35);stroke-width:2px;pointer-events:none;">${escapeHtml(txtShow)}</text>
+            </g>
+          </g>
+        `;
+      }).join('');
+      return `<svg viewBox="0 0 240 240" class="w-full h-full drop-shadow-md">${slices}<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="4" pointer-events="none"/></svg>`;
+    }
+
     function renderSpinView() {
       const segAngle = 360 / SPIN_PRIZES.length;
       const conicStops = SPIN_PRIZES.map((p, i) => `${p.color} ${i * segAngle}deg ${(i + 1) * segAngle}deg`).join(', ');
@@ -1329,10 +1661,11 @@
                 <i data-lucide="ticket" class="w-3.5 h-3.5 text-rose-400"></i> ${state.spinTickets} tickets
               </span>
             </div>
+            ${state.spinEnabled === false ? '<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">⛔ ကံစမ်းဘီးကို Admin မှ ခေတ္တပိတ်ထားပါသည်</div>' : ''}
 
             <div class="relative w-60 h-60 mx-auto flex items-center justify-center">
               <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-20 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[18px] border-t-[#141b2d]"></div>
-              <div id="spinWheel" class="wheel-rotator w-56 h-56 rounded-full border-8 border-slate-100 shadow-inner relative overflow-hidden" style="background: conic-gradient(${conicStops}); transform: rotate(${state.spinRotation}deg);"></div>
+              <div id="spinWheel" class="wheel-rotator w-56 h-56 rounded-full relative overflow-hidden" style="transform: rotate(${state.spinRotation}deg);">${buildSpinWheelSVG(SPIN_PRIZES, -1, false)}</div>
               <div class="absolute w-14 h-14 rounded-full bg-white border-4 border-[#141b2d] flex items-center justify-center shadow-md z-10">
                 <i data-lucide="star" class="w-5 h-5 text-[#141b2d] fill-[#141b2d]"></i>
               </div>
@@ -1374,10 +1707,20 @@
 
       document.getElementById('spinStartBtn').addEventListener('click', () => {
         if (state.isSpinning) return;
+        if (state.spinEnabled === false) { showToast('ကံစမ်းဘီးကို ခေတ္တပိတ်ထားပါသည်'); return; }
         if (state.spinTickets <= 0) { showToast('ကံစမ်းလက်မှတ် မရှိသေးပါ'); return; }
         state.isSpinning = true;
         state.spinTickets -= 1;
-        const idx = Math.floor(Math.random() * SPIN_PRIZES.length);
+        const weights = SPIN_PRIZES.map(p => Math.max(0, Number(p.weight ?? 1)));
+        const totalW = weights.reduce((a, b) => a + b, 0);
+        let idx = Math.floor(Math.random() * SPIN_PRIZES.length);
+        if (totalW > 0) {
+          let r = Math.random() * totalW;
+          for (let i = 0; i < weights.length; i++) {
+            r -= weights[i];
+            if (r <= 0) { idx = i; break; }
+          }
+        }
         const prize = SPIN_PRIZES[idx];
         const segAngle = 360 / SPIN_PRIZES.length;
         state.spinRotation += 1440 + (360 - idx * segAngle - segAngle / 2);
@@ -1602,7 +1945,7 @@
               showToast('ဤဖုန်းနံပါတ်ဖြင့် အကောင့်ဖွင့်ပြီးသား ဖြစ်ပါသည် (Login ဝင်ပါ)');
               return;
             }
-            const newAcc = { name: n, phone: p, password: pw, balance: 0 };
+            const newAcc = { name: n, phone: p, password: pw, balance: 0, online: true, lastSeen: Date.now() };
             state.accounts.push(newAcc);
             state.user = { loggedIn: true, name: n, phone: p, password: pw, balance: 0 };
             persistState();
@@ -1613,6 +1956,11 @@
         }
         document.getElementById('goRegTabBtn').addEventListener('click', () => { state.authSubView = 'register'; render(); });
         document.getElementById('forgotPassBtn').addEventListener('click', () => openModal('Password ပြန်လည်ရယူရန်', '<p class="text-xs text-slate-700">Admin Telegram သို့ ဆက်သွယ်ပြီး Password Reset ပြုလုပ်နိုင်ပါသည်။</p>'));
+        const lpEl = document.getElementById('loginPhone');
+        if (lpEl && !lpEl.value) {
+          const lastPhone = (state.user && state.user.phone) || (state.accounts.length ? state.accounts[state.accounts.length - 1].phone : '');
+          if (lastPhone) lpEl.value = lastPhone;
+        }
         document.getElementById('doLoginBtn').addEventListener('click', () => {
           const p = document.getElementById('loginPhone').value.trim();
           const pw = document.getElementById('loginPass').value;
@@ -1643,6 +1991,10 @@
             showToast('Password မှားယွင်းနေပါသည်');
             return;
           }
+          if (acc.suspended) {
+            openModal('အကောင့်ယာယီပိတ်ထားပါသည်', '<p class="text-xs text-rose-700 font-semibold leading-relaxed text-center">သင့်အကောင့်ကို Admin မှ ယာယီပိတ်ထားပါသည်။ ပြန်ဖွင့်လိုပါက Admin သို့ ဆက်သွယ်ပါ။</p>');
+            return;
+          }
           state.user = { loggedIn: true, name: acc.name, phone: acc.phone, password: acc.password, balance: acc.balance || 0 };
           persistState();
           showToast('အကောင့်ဝင်ပြီးပါပြီ');
@@ -1650,7 +2002,13 @@
         });
         return;
       }
-      document.getElementById('accLogoutBtn').addEventListener('click', () => { state.user.loggedIn = false; persistState(); render(); });
+      document.getElementById('accLogoutBtn').addEventListener('click', () => {
+        state.user.loggedIn = false;
+        state.authSubView = 'login';
+        persistState();
+        showToast('Logout ထွက်ပြီးပါပြီ');
+        render();
+      });
       document.getElementById('accTopUpBtn').addEventListener('click', () => navigate('topup'));
       document.getElementById('accOrdersBtn').addEventListener('click', () => navigate('orders'));
       document.getElementById('accTopUpHistBtn').addEventListener('click', () => navigate('topup_history'));
@@ -1915,7 +2273,33 @@
 
 
     const SHARED_CATALOG_KEY = 'kavxy_shared_catalog_v1';
+    function syncAccountStatusFromAdmin() {
+      try {
+        if (!state.user || !state.user.phone) return;
+        const delRaw = localStorage.getItem('kavxy_deleted_phones_v1');
+        if (delRaw) {
+          const delList = JSON.parse(delRaw);
+          if (Array.isArray(delList) && delList.includes(state.user.phone)) {
+            state.accounts = state.accounts.filter(a => a.phone !== state.user.phone);
+            state.user = { loggedIn: false, name: '', phone: '', balance: 0, suspended: false, strikes: 0 };
+            persistState();
+            return;
+          }
+        }
+        const rawAccs = localStorage.getItem(ACCOUNTS_KEY);
+        if (rawAccs) {
+          const accs = JSON.parse(rawAccs);
+          const match = Array.isArray(accs) ? accs.find(a => a.phone === state.user.phone) : null;
+          if (match) {
+            state.user.suspended = !!match.suspended;
+            state.user.strikes = Number(match.strikes || 0);
+          }
+        }
+      } catch (e) {}
+    }
+
     function applyAdminCatalogSync() {
+      syncAccountStatusFromAdmin();
       try {
         const raw = localStorage.getItem(SHARED_CATALOG_KEY);
         if (!raw) return;
@@ -1954,12 +2338,23 @@
           GAMES.length = 0;
           syncedList.forEach(item => GAMES.push(item));
         }
+        if (sc.spinConfig && typeof sc.spinConfig === 'object') {
+          state.spinEnabled = sc.spinConfig.enabled !== false;
+          if (Array.isArray(sc.spinConfig.prizes) && sc.spinConfig.prizes.length) {
+            SPIN_PRIZES = sc.spinConfig.prizes;
+          }
+        }
+        if (Array.isArray(sc.coupons)) { state.coupons = sc.coupons; }
       } catch (e) {}
     }
     applyAdminCatalogSync();
     window.addEventListener('storage', () => { applyAdminCatalogSync(); render(); });
     window.addEventListener('focus', () => { applyAdminCatalogSync(); render(); });
 
+    if (state.user && state.user.loggedIn) persistState();
+    setInterval(() => {
+      if (state.user && state.user.loggedIn) persistState();
+    }, 30000);
     render();
   </script>
 </body>
