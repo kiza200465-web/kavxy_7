@@ -1,0 +1,17 @@
+{
+  "name": "kavxy-gnk-api-proxy",
+  "version": "1.0.0",
+  "description": "GNK Game Shop Reseller API proxy server for KAVXY Gaming Store",
+  "main": "api_proxy_server.js",
+  "scripts": {
+    "start": "node api_proxy_server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
