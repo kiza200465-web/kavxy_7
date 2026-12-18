@@ -498,6 +498,7 @@
       topupHistoryFilter: 'all',
       orderSearchQuery: '',
       orderStatusFilter: 'all',
+      apiConfig: { enabled: false, proxyUrl: '' },
       spinEnabled: true,
       coupons: [{ id: 'cpn-1', code: 'KAVXY10', percent: 10, label: 'Welcome 10% OFF', active: true }],
       spinTickets: 0,
@@ -1150,7 +1151,7 @@
           btn.className = `py-2.5 rounded-xl font-bold text-white transition ${ok ? 'bg-[#141b2d] hover:bg-slate-800' : 'bg-slate-400'}`;
         }
 
-        document.getElementById('mBuyBtn').addEventListener('click', () => {
+        document.getElementById('mBuyBtn').addEventListener('click', async () => {
           const gVal = state.shopGameIdInput.trim();
           const zVal = state.shopZoneIdInput.trim();
           if (!gVal) { showToast('Game Id ထည့်သွင်းပါ'); return; }
@@ -1159,19 +1160,61 @@
           if (payMethod === 'wallet' && lack > 0) { showToast('လက်ကျန်ငွေ မလုံလောက်ပါ'); return; }
           if (payMethod === 'slip' && !slipName) { showToast('ငွေလွှဲပုံ ထည့်သွင်းပါ'); return; }
 
-          if (payMethod === 'wallet') state.user.balance -= finalPrice;
+          const ordId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+          let ordStatus = payMethod === 'wallet' ? 'ထည့်ပြီး' : 'စောင့်ဆိုင်း';
+          let apiRef = '';
+
+          if (payMethod === 'wallet') {
+            state.user.balance -= finalPrice;
+            const cfg = state.apiConfig || {};
+            if (cfg.enabled && cfg.proxyUrl && pkg.sku) {
+              const buyBtnEl = document.getElementById('mBuyBtn');
+              if (buyBtnEl) { buyBtnEl.disabled = true; buyBtnEl.textContent = 'API ထည့်နေသည်...'; }
+              try {
+                const res = await fetch(cfg.proxyUrl.replace(/\/+$/, '') + '/api/topup', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    orderId: ordId,
+                    gameId: gVal,
+                    zoneId: zVal,
+                    server: state.selectedServer || '',
+                    sku: pkg.sku,
+                    packageName: pkg.name,
+                    amount: finalPrice
+                  })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data.success !== false) {
+                  ordStatus = 'ထည့်ပြီး';
+                  apiRef = data.supplierRef || data.ref || '';
+                } else {
+                  ordStatus = 'စောင့်ဆိုင်း';
+                  showToast('Auto Top-Up မအောင်မြင်ပါ — Admin စစ်ဆေးပေးပါမည်');
+                }
+              } catch (err) {
+                ordStatus = 'စောင့်ဆိုင်း';
+                showToast('API ဆက်သွယ်၍မရပါ — Admin စစ်ဆေးပေးပါမည်');
+              }
+            }
+          }
+
           state.orders.unshift({
-            id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+            id: ordId,
             title: `${game.name} • ${pkg.name}`,
             gameId: gVal + (zVal ? ` (${zVal})` : ''),
+            zoneId: zVal || '',
+            server: state.selectedServer || '',
+            sku: pkg.sku || '',
+            apiRef,
             amount: finalPrice,
-            status: payMethod === 'wallet' ? 'ထည့်ပြီး' : 'စောင့်ဆိုင်း',
+            status: ordStatus,
             slipImage: payMethod === 'slip' ? slipData : '',
             timestamp: new Date().toLocaleString()
           });
           persistState();
           closeModal();
-          showToast('ဝယ်ယူမှု အောင်မြင်ပါသည်!');
+          showToast(ordStatus === 'ထည့်ပြီး' ? 'ဝယ်ယူမှု အောင်မြင်ပါသည်!' : 'Order တင်ပြီးပါပြီ (စစ်ဆေးနေဆဲ)');
           render();
         });
       }
@@ -2384,6 +2427,7 @@
           }
         }
         if (Array.isArray(sc.coupons)) { state.coupons = sc.coupons; }
+        if (sc.apiConfig && typeof sc.apiConfig === 'object') { state.apiConfig = sc.apiConfig; }
       } catch (e) {}
     }
     applyAdminCatalogSync();

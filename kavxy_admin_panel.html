@@ -460,6 +460,7 @@
       selectedSpinSlice: 0,
       yearlyGoal: 5000000,
       launchDate: new Date().toISOString().slice(0, 10),
+      apiConfig: { enabled: false, proxyUrl: '' },
       coupons: [
         { id: 'cpn-1', code: 'KAVXY10', percent: 10, label: 'Welcome 10% OFF', active: true }
       ],
@@ -490,6 +491,7 @@
         if (sc && sc.supportHours) state.supportHours = sc.supportHours;
         if (sc && sc.spinConfig && Array.isArray(sc.spinConfig.prizes) && sc.spinConfig.prizes.length) state.spinConfig = sc.spinConfig;
         if (sc && Array.isArray(sc.coupons)) state.coupons = sc.coupons;
+        if (sc && sc.apiConfig && typeof sc.apiConfig === 'object') state.apiConfig = sc.apiConfig;
       }
       const savedAdmin = localStorage.getItem(ADMIN_KEY);
       if (savedAdmin) {
@@ -623,7 +625,8 @@
           adminOnline: state.adminOnline,
           games: state.catalog,
           spinConfig: state.spinConfig,
-          coupons: state.coupons
+          coupons: state.coupons,
+          apiConfig: state.apiConfig
         }));
       } catch (e) {
         showToast('သိမ်းဆည်းမှု ပမာဏ များနေပါသည်');
@@ -1196,8 +1199,11 @@
               </div>
               ${isPending ? `
                 <div class="space-y-2 pt-1">
+                  <button type="button" data-ord-api="${o.id}" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5">
+                    <i data-lucide="zap" class="w-4 h-4"></i> ⚡ Supplier API ဖြင့် အလိုအလျောက် ထည့်မည်
+                  </button>
                   <button type="button" data-ord-act="ထည့်ပြီး" data-ord-id="${o.id}" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm flex items-center justify-center gap-1.5">
-                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> ✓ ထည့်ပြီး (Order အတည်ပြုမည်)
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i> ✓ ထည့်ပြီး (Manual အတည်ပြုမည်)
                   </button>
                   <div class="grid grid-cols-2 gap-2">
                     <button type="button" data-ord-act="မအောင်မြင်" data-ord-id="${o.id}" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">✕ ပယ်ဖျက်မည်</button>
@@ -1437,6 +1443,47 @@
       document.querySelectorAll('[data-view-ord-slip]').forEach(b => b.addEventListener('click', () => {
         const ord = state.orders.find(x => x.id === b.getAttribute('data-view-ord-slip'));
         if (ord && ord.slipImage) openReceiptModal(ord.title, formatMMK(ord.amount), ord.slipImage);
+      }));
+      document.querySelectorAll('[data-ord-api]').forEach(b => b.addEventListener('click', async () => {
+        const ord = state.orders.find(x => x.id === b.getAttribute('data-ord-api'));
+        if (!ord) return;
+        const cfg = state.apiConfig || {};
+        if (!cfg.proxyUrl) {
+          showToast('Store Settings ထဲမှာ Supplier API Proxy URL အရင်ထည့်ပေးပါ');
+          return;
+        }
+        b.disabled = true;
+        const oldTxt = b.innerHTML;
+        b.innerHTML = 'API ပို့နေပါသည်...';
+        try {
+          const res = await fetch(cfg.proxyUrl.replace(/\/+$/, '') + '/api/topup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              orderId: ord.id,
+              gameId: ord.gameId || '',
+              zoneId: ord.zoneId || '',
+              server: ord.server || '',
+              sku: ord.sku || '',
+              packageName: ord.title || '',
+              amount: ord.amount || 0
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || data.success === false) {
+            throw new Error(data.error || data.message || ('HTTP ' + res.status));
+          }
+          ord.status = 'ထည့်ပြီး';
+          ord.apiRef = data.supplierRef || data.ref || '';
+          persist();
+          showToast(`${ord.id} API ဖြင့် အောင်မြင်စွာ ထည့်ပြီးပါပြီ`);
+          state.selectedOrderId = null;
+          render();
+        } catch (err) {
+          showToast('API မအောင်မြင်ပါ: ' + (err.message || err));
+          b.disabled = false;
+          b.innerHTML = oldTxt;
+        }
       }));
       document.querySelectorAll('[data-ord-act]').forEach(b => b.addEventListener('click', () => {
         const ord = state.orders.find(x => x.id === b.getAttribute('data-ord-id'));
@@ -2342,6 +2389,10 @@
               <label class="block font-bold mb-1">${escapeHtml(state.selectedServer)} Price (MMK)</label>
               <input id="epPrice" type="number" value="${curPrice}" class="w-full px-3 py-2 border rounded-xl" />
             </div>
+            <div>
+              <label class="block font-bold mb-1">Supplier SKU / Product Code (API)</label>
+              <input id="epSku" type="text" value="${escapeHtml(p.sku || '')}" placeholder="ဥပမာ MLBB_86 သို့မဟုတ် 1234" class="w-full px-3 py-2 border rounded-xl font-mono" />
+            </div>
             <label class="flex items-center gap-2 cursor-pointer">
               <input id="epAllSv" type="checkbox" class="w-4 h-4 accent-[#141b2d]" />
               <span class="font-semibold text-slate-700">Server အားလုံးကိုပါ ဤဈေးအတိုင်း ပြောင်းမည်</span>
@@ -2353,9 +2404,10 @@
           const nm = document.getElementById('epName').value.trim();
           const v = Number(document.getElementById('epPrice').value);
           const grp = document.getElementById('epGroup').value;
+          const sku = document.getElementById('epSku').value.trim();
           const allSv = document.getElementById('epAllSv').checked;
           if (!nm || !v || v < 100) { showToast('မှန်ကန်သော အချက်အလက်ထည့်ပါ'); return; }
-          p.name = nm; p.group = grp;
+          p.name = nm; p.group = grp; p.sku = sku;
           if (allSv) { p.price = v; p.serverPrices = {}; }
           else { p.serverPrices = p.serverPrices || {}; p.serverPrices[state.selectedServer] = v; }
           persist(); closeModal(); showToast(`${state.selectedServer} ဈေးနှုန်းပြောင်းပြီး (User ဘက်သို့ Sync ပြီး)`); render();
@@ -3012,6 +3064,19 @@
             <label class="block font-bold mb-1">Support Hours</label>
             <input id="stHours" type="text" value="${escapeHtml(state.supportHours)}" class="w-full px-3 py-2 border rounded-xl" />
           </div>
+          <div class="pt-2 border-t border-slate-200 space-y-2">
+            <div class="font-extrabold text-slate-900 flex items-center gap-1.5">⚡ Game Top-Up Supplier API</div>
+            <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-blue-50 border border-blue-200 cursor-pointer">
+              <span class="font-bold text-blue-900">Wallet ဝယ်လျှင် Auto Top-Up လုပ်မည်</span>
+              <input id="stApiEnabled" type="checkbox" ${state.apiConfig && state.apiConfig.enabled ? 'checked' : ''} class="w-4 h-4 accent-blue-600" />
+            </label>
+            <div>
+              <label class="block font-bold mb-1 text-slate-700">Backend Proxy URL</label>
+              <input id="stApiUrl" type="url" value="${escapeHtml((state.apiConfig && state.apiConfig.proxyUrl) || '')}" placeholder="https://your-server.com" class="w-full px-3 py-2 border rounded-xl font-mono text-[11px]" />
+              <div class="text-[10px] text-slate-500 mt-1">API Key ကို HTML ထဲ မထည့်ဘဲ <code>api_proxy_server.js</code> (.env) ထဲမှာ လုံခြုံစွာ သိမ်းပါ။</div>
+            </div>
+            <button type="button" id="testApiBtn" class="w-full py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold">API ချိတ်ဆက်မှု စမ်းသပ်ရန် (Test)</button>
+          </div>
           <button type="button" id="saveSettingsBtn" class="w-full py-2.5 rounded-xl bg-[#141b2d] text-white font-bold">Save &amp; Sync to User</button>
         </div>
       `);
@@ -3026,9 +3091,25 @@
           render();
         });
       });
+      document.getElementById('testApiBtn').addEventListener('click', async () => {
+        const u = document.getElementById('stApiUrl').value.trim().replace(/\/+$/, '');
+        if (!u) { showToast('Backend Proxy URL အရင်ထည့်ပါ'); return; }
+        try {
+          const r = await fetch(u + '/api/health');
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          showToast('✅ API ချိတ်ဆက်မှု အောင်မြင်ပါသည်' + (j.mode ? ` (${j.mode})` : ''));
+        } catch (err) {
+          showToast('✕ ချိတ်ဆက်မရပါ: ' + (err.message || err));
+        }
+      });
       document.getElementById('saveSettingsBtn').addEventListener('click', () => {
         state.storeName = document.getElementById('stName').value.trim() || state.storeName;
         state.supportHours = document.getElementById('stHours').value.trim() || state.supportHours;
+        state.apiConfig = {
+          enabled: document.getElementById('stApiEnabled').checked,
+          proxyUrl: document.getElementById('stApiUrl').value.trim().replace(/\/+$/, '')
+        };
         persist();
         closeModal();
         showToast('Settings သိမ်းဆည်းပြီးပါပြီ');
