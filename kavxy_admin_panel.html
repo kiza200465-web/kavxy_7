@@ -3068,24 +3068,48 @@
         const storeRaw = localStorage.getItem(STORE_SYNC_KEY);
         if (!storeRaw) return;
         const sp = JSON.parse(storeRaw);
-        let added = null;
+        let addedOrder = null;
+        let addedTopUp = null;
         if (sp && Array.isArray(sp.orders)) {
           sp.orders.forEach(so => {
             if (!state.orders.some(o => o.id === so.id)) {
               state.orders.unshift(so);
-              if (!added) added = so;
+              if (!addedOrder) addedOrder = so;
             }
           });
         }
-        if (added) {
+        if (sp && Array.isArray(sp.topups)) {
+          sp.topups.forEach(st => {
+            if (!state.topups.some(t => t.id === st.id)) {
+              const normalized = {
+                ...st,
+                user: st.user || (sp.user && sp.user.name) || 'Customer',
+                phone: st.phone || (sp.user && sp.user.phone) || '-',
+                ref: st.ref || st.id
+              };
+              state.topups.unshift(normalized);
+              if (!addedTopUp) addedTopUp = normalized;
+            }
+          });
+        }
+        if (addedOrder || addedTopUp) {
           persist();
-          showOrderPushPopup(added);
-          if (state.currentView === 'dashboard' || state.currentView === 'orders') render();
+          if (addedOrder) {
+            showOrderPushPopup(addedOrder);
+          } else if (addedTopUp) {
+            showOrderPushPopup({
+              title: `ငွေဖြည့်ပြေစာ အသစ် (${addedTopUp.bank || 'Bank'})`,
+              gameId: addedTopUp.user || addedTopUp.phone || '-',
+              amount: addedTopUp.amount || 0
+            });
+          }
+          if (['dashboard', 'orders', 'topups'].includes(state.currentView)) render();
         }
       } catch (e) {}
     }
     window.addEventListener('storage', pullNewStoreOrders);
     window.addEventListener('focus', pullNewStoreOrders);
+    setInterval(pullNewStoreOrders, 4000);
     document.getElementById('pushDismissBtn').addEventListener('click', () => {
       document.getElementById('orderPushNotif').classList.remove('show');
     });

@@ -564,23 +564,41 @@
           spinTickets: state.spinTickets,
           spinPrizesWon: state.spinPrizesWon
         }));
-      } catch (e) {}
+      } catch (e) {
+        if (typeof showToast === 'function') showToast('သိမ်းဆည်းမှု ပမာဏ ပြည့်နေပါသည် — ပုံအသေးလေး ပြန်တင်ပေးပါ');
+      }
     }
 
 
-    function compressReceiptFile(file, callback) {
+    function compressReceiptFile(file, callback, onError) {
       const reader = new FileReader();
+      reader.onerror = () => {
+        if (onError) onError('ပုံဖတ်၍မရပါ — အခြားပုံတစ်ပုံ ပြန်ရွေးပါ');
+      };
       reader.onload = ev => {
+        const dataUrl = ev.target.result;
         const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, 520 / img.width);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          callback(canvas.toDataURL('image/jpeg', 0.75));
+        img.onerror = () => {
+          // Fallback to raw data URL if canvas decode fails (e.g. some mobile formats)
+          callback(typeof dataUrl === 'string' ? dataUrl : '');
         };
-        img.src = ev.target.result;
+        img.onload = () => {
+          try {
+            const maxDim = 520;
+            const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            callback(canvas.toDataURL('image/jpeg', 0.72));
+          } catch (err) {
+            callback(typeof dataUrl === 'string' ? dataUrl : '');
+          }
+        };
+        img.src = dataUrl;
       };
       reader.readAsDataURL(file);
     }
@@ -1398,10 +1416,28 @@
       const fileInp = document.getElementById('topupFileInput');
       if (fileInp) fileInp.addEventListener('change', e => {
         const file = e.target.files && e.target.files[0];
-        if (file) {
-          state.topupScreenshotName = file.name;
-          compressReceiptFile(file, d => { state.topupScreenshotData = d; render(); });
-        }
+        if (!file) return;
+        state.topupScreenshotName = file.name;
+        compressReceiptFile(
+          file,
+          d => {
+            if (!d) {
+              state.topupScreenshotName = '';
+              state.topupScreenshotData = '';
+              showToast('ပြေစာပုံ ဖတ်၍မရပါ — ပြန်တင်ပေးပါ');
+            } else {
+              state.topupScreenshotData = d;
+              showToast('ပြေစာပုံ ထည့်ပြီးပါပြီ');
+            }
+            render();
+          },
+          msg => {
+            state.topupScreenshotName = '';
+            state.topupScreenshotData = '';
+            showToast(msg);
+            render();
+          }
+        );
       });
 
       const clearImgBtn = document.getElementById('clearTopUpImgBtn');
@@ -1458,7 +1494,10 @@
         state.spinTickets += 1;
         state.topups.unshift({
           id: 'TOP-' + Math.floor(100000 + Math.random() * 900000),
+          user: (state.user && state.user.name) || 'Customer',
+          phone: (state.user && state.user.phone) || '-',
           bank: b.bank,
+          ref: state.topupScreenshotName || ('Slip_' + Date.now().toString().slice(-4)),
           amount: amt,
           status: 'စစ်ဆေးဆဲ',
           slipImage: state.topupScreenshotData,
